@@ -6,7 +6,7 @@
       "email": "admin@railcare.gov.in",
       "mobile": "9876543210",
       "isAdmin": true,
-      "updatedAt": "2026-10-24T11:57:49.225Z"
+      "updatedAt": "2026-12-14T16:55:16.382Z"
     },
     {
       "id": 1792163973952,
@@ -14,7 +14,7 @@
       "email": "rahul@test.com",
       "mobile": "9876543210",
       "isAdmin": false,
-      "updatedAt": "2026-10-24T11:57:49.225Z"
+      "updatedAt": "2026-12-14T16:55:16.383Z"
     },
     {
       "id": 1792312573530,
@@ -22,7 +22,7 @@
       "email": "varadmanwelikar45@gmail.com",
       "mobile": "1234567890",
       "isAdmin": false,
-      "updatedAt": "2026-10-24T11:57:49.225Z"
+      "updatedAt": "2026-12-14T16:55:16.384Z"
     }
   ],
   "passwords": {
@@ -31,6 +31,29 @@
     "varadmanwelikar45@gmail.com": "4518"
   },
   "complaints": [
+    {
+      "id": 1797267316380,
+      "complaintId": "RC1002",
+      "userId": 1,
+      "passengerName": "Test User",
+      "passengerEmail": "test@railcare.gov.in",
+      "passengerMobile": "9876543210",
+      "trainNumber": "12951",
+      "pnrNumber": "",
+      "journeyDate": "2026-12-14",
+      "category": "Cleanliness",
+      "subject": "Test Voice Grievance",
+      "description": "Test description",
+      "location": "Coach B3",
+      "status": "Pending",
+      "severity": "High",
+      "priority": "High",
+      "railMadadRef": "RM-2026-179470",
+      "slaMinutesRemaining": 120,
+      "isEscalated": false,
+      "createdAt": "2026-12-14 16:55:16",
+      "updatedAt": "2026-12-14 16:55:16"
+    },
     {
       "id": 1792163978425,
       "complaintId": "RC1001",
@@ -50,8 +73,70 @@
       "updatedAt": "2026-10-16 15:19:51"
     }
   ],
-  "counter": 1001,
+  "counter": 1002,
   "workers": [
+    {
+      "stationName": "Pune Junction",
+      "updatedAt": "2026-12-14T16:55:16.384Z",
+      "stationCode": "PUNE",
+      "skillCategory": "Emergency First-Aid & Medical Assistant",
+      "bio": "Verified station assistance specialist on active duty.",
+      "rating": 5,
+      "activeJobId": null,
+      "verificationStatus": "Verified",
+      "fullName": "Aditya Nawade",
+      "city": "Pune",
+      "email": "nawadeaditya2007@gmail.com",
+      "workerId": "WRK-8712",
+      "availability": "Available",
+      "createdAt": "2026-10-26 04:44:18",
+      "qualifications": "Certified Railway Assistance Worker",
+      "stationCodes": [
+        "PUNE"
+      ],
+      "verificationDate": "2026-10-26 04:44:18",
+      "verificationDocuments": "Govt Photo ID & Police Verification Verified",
+      "totalJobsCompleted": 1,
+      "skills": [
+        "Emergency First-Aid & Medical Assistant"
+      ],
+      "verifiedBy": "VYOM RATH Instant Verification",
+      "headline": "Emergency First-Aid & Medical Assistant Specialist",
+      "mobile": "8208823065",
+      "experienceYears": 3,
+      "id": 1792989858712
+    },
+    {
+      "stationName": "Chhatrapati Shivaji Maharaj Terminus",
+      "skillCategory": "Coach Cleaning & Housekeeping Worker",
+      "updatedAt": "2026-12-14T16:55:16.384Z",
+      "stationCode": "CSMT",
+      "rating": 5,
+      "qualifications": "Certified Railway Assistance Worker",
+      "headline": "Coach Cleaning & Housekeeping Worker Specialist",
+      "activeJobId": null,
+      "verificationDocuments": "Govt Photo ID & Police Verification Verified",
+      "verificationStatus": "Verified",
+      "verificationDate": "2026-10-24 11:44:31",
+      "availability": "Available",
+      "createdAt": "2026-10-24 11:44:31",
+      "id": 1792842271903,
+      "email": "yash@gmail.com",
+      "stationCodes": [
+        "CSMT"
+      ],
+      "experienceYears": 3,
+      "fullName": "YASH KALE",
+      "workerId": "WRK-1903",
+      "skills": [
+        "Coach Cleaning & Housekeeping Worker"
+      ],
+      "totalJobsCompleted": 1,
+      "verifiedBy": "VYOM RATH Instant Verification",
+      "city": "Mumbai",
+      "mobile": "6789054321",
+      "bio": "Verified station assistance specialist on active duty."
+    },
     {
       "id": 1792843065101,
       "workerId": "WRK-123",
@@ -80,7 +165,7 @@
       "rating": 5,
       "totalJobsCompleted": 0,
       "createdAt": "2026-10-24 11:57:45",
-      "updatedAt": "2026-10-24 11:57:49"
+      "updatedAt": "2026-12-14T16:55:16.385Z"
     },
     {
       "id": 1792760508367,
@@ -110,7 +195,7 @@
       "rating": 5,
       "totalJobsCompleted": 0,
       "createdAt": "2026-10-23 13:01:48",
-      "updatedAt": "2026-10-24T11:57:49.225Z"
+      "updatedAt": "2026-12-14T16:55:16.385Z"
     },
     {
       "id": 1792674476520,
@@ -140,7 +225,7 @@
       "rating": 5,
       "totalJobsCompleted": 0,
       "createdAt": "2026-10-22 13:07:56",
-      "updatedAt": "2026-10-24T11:57:49.225Z"
+      "updatedAt": "2026-12-14T16:55:16.385Z"
     },
     {
       "id": 1792673714422,
@@ -170,7 +255,7 @@
       "rating": 5,
       "totalJobsCompleted": 0,
       "createdAt": "2026-10-22 12:55:14",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.385Z"
     },
     {
       "id": 1792672766503,
@@ -200,37 +285,40 @@
       "rating": 5,
       "totalJobsCompleted": 0,
       "createdAt": "2026-10-22 12:39:26",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.386Z"
     },
     {
-      "id": 1792591452680,
-      "workerId": "WRK-118",
-      "fullName": "Varad Manwelikar",
+      "id": 1793184188969,
+      "workerId": "WRK-8969",
+      "fullName": "Varad",
       "email": "varadmanwelikar45@gmail.com",
-      "mobile": "1234567890",
+      "mobile": "8177813921",
       "headline": "Coach Electrician & AC Technician Specialist",
-      "bio": "Certified railway services provider stationed at New Delhi Junction.",
+      "bio": "Verified station assistance specialist on active duty.",
       "skillCategory": "Coach Electrician & AC Technician",
       "skills": [
         "Coach Electrician & AC Technician"
       ],
-      "stationCode": "NDLS",
+      "stationCode": "CSMT",
       "stationCodes": [
-        "NDLS"
+        "CSMT"
       ],
-      "stationName": "New Delhi Junction",
-      "city": "New Delhi",
+      "stationName": "Chhatrapati Shivaji Maharaj Terminus",
+      "city": "Mumbai",
       "experienceYears": 3,
-      "qualifications": "Certified Railway Contractor / Technician",
-      "verificationDocuments": "Government Identity & Police Clearance Submitted",
+      "qualifications": "Certified Railway Assistance Worker",
+      "verificationDocuments": "Govt Photo ID & Police Verification Verified",
       "verificationStatus": "Verified",
-      "verificationDate": "2026-10-21 14:04:12",
-      "verifiedBy": "RailCare Verified Identity",
+      "verificationDate": "2026-10-28 10:43:08",
+      "verifiedBy": "VYOM RATH Instant Verification",
       "availability": "Available",
       "rating": 5,
       "totalJobsCompleted": 0,
-      "createdAt": "2026-10-21 14:04:12",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "createdAt": "2026-10-28 10:43:08",
+      "updatedAt": "2026-12-14T16:55:16.386Z",
+      "activeJobId": null,
+      "verificationPhoto": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&fit=crop&w=400&q=80",
+      "profileImage": "https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&fit=crop&w=400&q=80"
     },
     {
       "id": 1792312505760,
@@ -258,10 +346,26 @@
       "rating": 5,
       "totalJobsCompleted": 1,
       "createdAt": "2026-10-18 08:35:05",
-      "updatedAt": "2026-10-24T11:57:49.226Z",
+      "updatedAt": "2026-12-14T16:55:16.386Z",
       "verificationDate": "2026-10-18 08:48:11",
       "verifiedBy": "RailCare Verified Identity",
-      "activeJobId": null
+      "activeJobId": null,
+      "reviews": [
+        {
+          "workerId": 1792312505760,
+          "tags": [
+            "⚡ Rapid Arrival",
+            "🤝 Courteous & Humble"
+          ],
+          "comment": "",
+          "rating": 5,
+          "id": 1793460497692,
+          "passengerName": "varad manwelikar",
+          "requestId": "BK-5001",
+          "passengerId": 1792312573530,
+          "createdAt": "2026-10-31 15:28:17"
+        }
+      ]
     },
     {
       "id": 101,
@@ -296,7 +400,7 @@
       "totalJobsCompleted": 142,
       "createdAt": "2026-09-15 08:30:00",
       "activeJobId": "BK-9936",
-      "updatedAt": "2026-10-24 12:05:30"
+      "updatedAt": "2026-12-14T16:55:16.386Z"
     },
     {
       "id": 102,
@@ -329,7 +433,7 @@
       "rating": 4.8,
       "totalJobsCompleted": 98,
       "createdAt": "2026-09-20 10:15:00",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.387Z"
     },
     {
       "id": 103,
@@ -363,7 +467,7 @@
       "rating": 4.95,
       "totalJobsCompleted": 210,
       "createdAt": "2026-08-10 11:00:00",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.387Z"
     },
     {
       "id": 104,
@@ -396,7 +500,7 @@
       "rating": 4.75,
       "totalJobsCompleted": 85,
       "createdAt": "2026-10-01 09:40:00",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.387Z"
     },
     {
       "id": 105,
@@ -428,7 +532,7 @@
       "rating": 4.9,
       "totalJobsCompleted": 167,
       "createdAt": "2026-09-05 14:20:00",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.387Z"
     },
     {
       "id": 106,
@@ -462,7 +566,7 @@
       "rating": 5,
       "totalJobsCompleted": 120,
       "createdAt": "2026-08-01 07:00:00",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.387Z"
     },
     {
       "id": 107,
@@ -495,7 +599,7 @@
       "rating": 4.85,
       "totalJobsCompleted": 114,
       "createdAt": "2026-09-10 11:20:00",
-      "updatedAt": "2026-10-24T11:57:49.226Z"
+      "updatedAt": "2026-12-14T16:55:16.388Z"
     },
     {
       "id": 108,
@@ -526,22 +630,22 @@
       "createdAt": "2026-10-15 14:00:00",
       "verificationDate": "2026-10-18 08:58:43",
       "verifiedBy": "RailCare Verified Identity",
-      "updatedAt": "2026-10-24T11:57:49.226Z",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
       "activeJobId": "BK-5002",
       "reviews": [
         {
-          "requestId": "BK-5002",
-          "rating": 5,
+          "passengerName": "Rahul Sharma",
+          "createdAt": "2026-10-19 13:32:57",
           "workerId": 108,
+          "requestId": "BK-5002",
+          "id": 1792416777913,
+          "comment": "Deepak arrived right at platform 2. Extremely helpful!",
+          "passengerId": 101,
+          "rating": 5,
           "tags": [
             "⚡ Rapid Arrival",
             "🤝 Courteous & Humble"
-          ],
-          "comment": "Deepak arrived right at platform 2. Extremely helpful!",
-          "createdAt": "2026-10-19 13:32:57",
-          "id": 1792416777913,
-          "passengerId": 101,
-          "passengerName": "Rahul Sharma"
+          ]
         }
       ]
     }
@@ -565,6 +669,126 @@
   },
   "workerRequests": [
     {
+      "createdAt": "2026-10-28 10:43:58",
+      "trainNumber": "12259",
+      "assignedWorkerId": 1792591452680,
+      "completedAt": "2026-10-28 10:44:29",
+      "passengerMobile": "9002600255",
+      "seatNumber": "Berth 24",
+      "assignedWorkerName": "Varad Manwelikar",
+      "coachNumber": "B3",
+      "description": "Sh hun",
+      "passengerName": "Satyajit Gunjal",
+      "id": 1793184238214,
+      "passengerEmail": "satyajitg435@gmail.com",
+      "serviceCategory": "Coach Electrician & AC Technician",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
+      "status": "Completed",
+      "stationCode": "NDLS",
+      "expectedArrivalTime": "16:45 PM",
+      "passengerId": 1793184092351,
+      "assignedWorkerMobile": "1234567890",
+      "requestId": "BK-9677",
+      "stationName": "New Delhi Junction",
+      "trainName": "Sealdah Bikaner Duronto Express"
+    },
+    {
+      "passengerEmail": "satyajitg435@gmail.com",
+      "expectedArrivalTime": "16:45 PM",
+      "passengerName": "Satyajit Gunjal",
+      "trainNumber": "12259",
+      "passengerMobile": "9002600255",
+      "createdAt": "2026-10-28 10:42:23",
+      "description": "Akram do",
+      "coachNumber": "B3",
+      "assignedWorkerId": null,
+      "serviceCategory": "Coach Electrician & AC Technician",
+      "status": "Finding Worker",
+      "assignedWorkerMobile": null,
+      "assignedWorkerName": null,
+      "seatNumber": "Berth 24",
+      "passengerId": 1793184092351,
+      "updatedAt": "2026-12-14T16:55:16.389Z",
+      "stationCode": "CSMT",
+      "trainName": "Sealdah Bikaner Duronto Express",
+      "requestId": "BK-8331",
+      "stationName": "Chhatrapati Shivaji Maharaj Terminus",
+      "id": 1793184143192
+    },
+    {
+      "status": "Completed",
+      "seatNumber": "Berth 24",
+      "trainNumber": "12259",
+      "serviceCategory": "Emergency First-Aid & Medical Assistant",
+      "passengerEmail": "vvmanwelikar@gmail.com",
+      "completedAt": "2026-10-26 04:46:21",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
+      "passengerName": "Varad",
+      "coachNumber": "B3",
+      "trainName": "Sealdah Bikaner Duronto Express",
+      "requestId": "BK-7290",
+      "assignedWorkerId": 1792989858712,
+      "passengerMobile": "7946125358",
+      "description": "Gsndb",
+      "stationCode": "PUNE",
+      "createdAt": "2026-10-26 04:45:11",
+      "assignedWorkerName": "Aditya Nawade",
+      "passengerId": 1792989764857,
+      "id": 1792989911721,
+      "expectedArrivalTime": "16:45 PM",
+      "assignedWorkerMobile": "8208823065",
+      "stationName": "Pune Junction"
+    },
+    {
+      "stationName": "Chhatrapati Shivaji Maharaj Terminus",
+      "assignedWorkerId": 1792842271903,
+      "createdAt": "2026-10-24 12:06:43",
+      "stationCode": "CSMT",
+      "id": 1792843603463,
+      "passengerId": 1792591155268,
+      "coachNumber": "B3",
+      "passengerMobile": "9638527410",
+      "description": "Cut",
+      "assignedWorkerName": "YASH KALE",
+      "requestId": "BK-5841",
+      "trainName": "Sealdah Bikaner Duronto Express",
+      "passengerEmail": "varadmanwelikar45@gmail.com",
+      "status": "Completed",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
+      "trainNumber": "12259",
+      "serviceCategory": "Coach Cleaning & Housekeeping Worker",
+      "passengerName": "varad manwelikar",
+      "assignedWorkerMobile": "6789054321",
+      "completedAt": "2026-10-24 12:08:37",
+      "expectedArrivalTime": "16:45 PM",
+      "seatNumber": "Berth 24"
+    },
+    {
+      "description": "A33",
+      "id": 1794046425053,
+      "expectedArrivalTime": "16:45 PM",
+      "passengerName": "Dewang",
+      "coachNumber": "B3",
+      "createdAt": "2026-11-07 10:13:45",
+      "completionNotes": "Cancelled by passenger",
+      "status": "Cancelled",
+      "trainNumber": "12259",
+      "stationName": "New Delhi Junction",
+      "passengerMobile": "8888888888",
+      "resolutionSummary": "Cancelled by passenger",
+      "assignedWorkerId": 1792591452680,
+      "assignedWorkerName": "Varad Manwelikar",
+      "seatNumber": "Berth 24",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
+      "passengerEmail": "dewang@gmail.com",
+      "trainName": "Sealdah Bikaner Duronto Express",
+      "assignedWorkerMobile": "1234567890",
+      "passengerId": 1792231271453,
+      "serviceCategory": "Coach Electrician & AC Technician",
+      "requestId": "BK-5678",
+      "stationCode": "NDLS"
+    },
+    {
       "assignedWorkerId": 101,
       "requestId": "BK-9936",
       "id": 1792843175003,
@@ -584,7 +808,7 @@
       "assignedWorkerName": "Ramesh Kumar Verma",
       "passengerMobile": "9638527410",
       "coachNumber": "B3",
-      "updatedAt": "2026-10-24 12:05:30",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
       "createdAt": "2026-10-24 11:59:35"
     },
     {
@@ -602,12 +826,13 @@
       "stationName": "New Delhi Junction",
       "serviceCategory": "Coach Electrician & AC Technician",
       "description": "AC blower speed issue and berth lamp repair",
-      "status": "Worker Assigned",
+      "status": "Cancelled",
       "assignedWorkerId": 101,
       "assignedWorkerName": "Ramesh Kumar Verma",
       "assignedWorkerMobile": "9871122334",
       "createdAt": "2026-10-24 11:34:25",
-      "updatedAt": "2026-10-24T11:57:49.227Z"
+      "updatedAt": "2026-12-14T16:55:16.389Z",
+      "completionNotes": "Cancelled by passenger"
     },
     {
       "id": 1792761891389,
@@ -629,7 +854,7 @@
       "assignedWorkerName": "Ramesh Kumar Verma",
       "assignedWorkerMobile": "9871122334",
       "createdAt": "2026-10-23 13:24:51",
-      "updatedAt": "2026-10-24T11:57:49.227Z",
+      "updatedAt": "2026-12-14T16:55:16.389Z",
       "rejectionReason": "Currently attending emergency AC failure on Rajdhani"
     },
     {
@@ -652,20 +877,20 @@
       "assignedWorkerName": "Deepak Subhash Chougule",
       "assignedWorkerMobile": "9890123456",
       "createdAt": "2026-10-19 13:32:32",
-      "updatedAt": "2026-10-24T11:57:49.227Z",
+      "updatedAt": "2026-12-14T16:55:16.390Z",
       "feedback": {
+        "rating": 5,
+        "createdAt": "2026-10-19 13:32:57",
+        "workerId": 108,
         "comment": "Deepak arrived right at platform 2. Extremely helpful!",
+        "requestId": "BK-5002",
         "passengerId": 101,
         "id": 1792416777913,
-        "createdAt": "2026-10-19 13:32:57",
-        "rating": 5,
         "tags": [
           "⚡ Rapid Arrival",
           "🤝 Courteous & Humble"
         ],
-        "passengerName": "Rahul Sharma",
-        "workerId": 108,
-        "requestId": "BK-5002"
+        "passengerName": "Rahul Sharma"
       }
     },
     {
@@ -689,8 +914,22 @@
       "assignedWorkerName": "ADITYA NAWADE",
       "assignedWorkerMobile": "8790654312",
       "createdAt": "2026-10-18 08:37:43",
-      "updatedAt": "2026-10-24T11:57:49.227Z",
-      "completedAt": "2026-10-18 08:51:38"
+      "updatedAt": "2026-12-14T16:55:16.390Z",
+      "completedAt": "2026-10-18 08:51:38",
+      "feedback": {
+        "rating": 5,
+        "createdAt": "2026-10-31 15:28:17",
+        "workerId": 1792312505760,
+        "comment": "",
+        "requestId": "BK-5001",
+        "passengerId": 1792312573530,
+        "id": 1793460497692,
+        "tags": [
+          "⚡ Rapid Arrival",
+          "🤝 Courteous & Humble"
+        ],
+        "passengerName": "varad manwelikar"
+      }
     }
   ],
   "workerCounter": 123,
@@ -785,6 +1024,26 @@
       "name": "Jaipur Junction",
       "city": "Jaipur",
       "state": "Rajasthan"
+    }
+  ],
+  "adminNotifications": [
+    {
+      "id": "notif-1797267316380-cbmg",
+      "type": "new_complaint",
+      "title": "New Passenger Grievance Registered",
+      "message": "#RC1002 [RM-2026-179470] (Cleanliness) on Train 12951 by Test User. Priority: High. Ready for specialist dispatch.",
+      "complaintId": "RC1002",
+      "stationCode": "Coach B3",
+      "timestamp": "2026-12-14 16:55:16",
+      "read": false
+    },
+    {
+      "id": "notif-seed-1",
+      "type": "worker_registration",
+      "title": "Active Duty Roster Synchronized",
+      "message": "8 registered station technicians on duty. New gig worker sign-ups will appear here for officer approval.",
+      "timestamp": "2026-12-14 16:52:00",
+      "read": false
     }
   ]
 }

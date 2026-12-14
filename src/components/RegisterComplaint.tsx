@@ -95,6 +95,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
   const [presetNotice, setPresetNotice] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submittedComplaint, setSubmittedComplaint] = useState<Complaint | null>(null);
+  const [pendingVoiceComplaint, setPendingVoiceComplaint] = useState<Complaint | null>(null);
   const [copiedId, setCopiedId] = useState(false);
   const [isVoiceAssistantOpen, setIsVoiceAssistantOpen] = useState(false);
 
@@ -280,10 +281,14 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
     setIsAnalyzingAI(true);
     setAiSuccessBadge(null);
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
+
     try {
       const res = await fetch('/api/analyze-complaint', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           imageBase64: uploadedImageBase64,
           mimeType: imageMimeType,
@@ -294,8 +299,15 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
         }),
       });
 
-      const data = await res.json();
-      if (data.success && data.analysis) {
+      const rawText = await res.text();
+      let data: any = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        data = null;
+      }
+
+      if (res.ok && data?.success && data?.analysis) {
         const result: AIComplaintAnalysis = data.analysis;
         setAiAnalysis(result);
 
@@ -315,17 +327,25 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
         if (result.locationHint && !location) {
           setLocation(result.locationHint);
         }
+        if (result.transcribedText && !liveTranscript) {
+          setLiveTranscript(result.transcribedText);
+        }
 
         setAiSuccessBadge(
           `AI Analysis Complete: Classified as "${result.category}" · Recommended Specialist: ${result.recommendedRole}`
         );
       } else {
-        setError(data.message || 'AI analysis could not complete. You can still fill the details manually.');
+        setError(data?.message || 'AI analysis could not complete. You can still fill the details manually.');
       }
     } catch (err: any) {
       console.error('AI analysis error:', err);
-      setError('AI service temporarily unreachable. You can continue filling details manually.');
+      setError(
+        err?.name === 'AbortError'
+          ? 'AI analysis timed out. You can try again or fill the details manually.'
+          : 'AI service temporarily unreachable. You can continue filling details manually.'
+      );
     } finally {
+      clearTimeout(timeoutId);
       setIsAnalyzingAI(false);
     }
   };
@@ -409,7 +429,10 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
           location: location.trim() || undefined,
           status: 'Pending',
           imageUrl: uploadedImageBase64 || undefined,
-          voiceUrl: voiceAudioUrl || undefined,
+          voiceUrl:
+            voiceAudioBase64 && voiceAudioBase64.length < 2_500_000
+              ? voiceAudioBase64
+              : voiceAudioUrl || undefined,
           severity,
           priority: resolvedPriority,
           railMadadRef: generatedRef,
@@ -733,9 +756,9 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
               <button
                 type="button"
                 onClick={handleAnalyzeWithAI}
-                disabled={isAnalyzingAI || (!uploadedImageBase64 && !voiceAudioBase64 && !description)}
+                disabled={isAnalyzingAI || (!uploadedImageBase64 && !voiceAudioBase64 && !liveTranscript && !description)}
                 className={`px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0 ${
-                  isAnalyzingAI || (!uploadedImageBase64 && !voiceAudioBase64 && !description)
+                  isAnalyzingAI || (!uploadedImageBase64 && !voiceAudioBase64 && !liveTranscript && !description)
                     ? 'opacity-50 cursor-not-allowed'
                     : ''
                 }`}
@@ -1134,11 +1157,16 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
         <AIVoiceAssistantModal
           currentUser={currentUser}
           isOpen={isVoiceAssistantOpen}
-          onClose={() => setIsVoiceAssistantOpen(false)}
+          onClose={() => {
+            setIsVoiceAssistantOpen(false);
+            if (pendingVoiceComplaint) {
+              setSubmittedComplaint(pendingVoiceComplaint);
+              setPendingVoiceComplaint(null);
+            }
+          }}
           onSubmitGrievance={onSubmitComplaint}
           onComplaintCreated={(created) => {
-            setSubmittedComplaint(created);
-            setIsVoiceAssistantOpen(false);
+            setPendingVoiceComplaint(created);
           }}
         />
       )}

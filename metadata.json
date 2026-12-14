@@ -1,6 +1,6 @@
 {
   "name": "RailCare — Railway Complaint Management System",
   "description": "Report a railway issue and get help at your coach. Book verified station specialists, track assistance live on platform, and resolve grievances fast.",
-  "requestFramePermissions": [],
+  "requestFramePermissions": ["microphone"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

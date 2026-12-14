@@ -856,6 +856,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             return data.complaint;
           }}
           onComplaintCreated={() => {
+            setActiveTab('tracker');
             onRefreshData?.();
           }}
         />

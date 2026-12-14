@@ -3,14 +3,21 @@ import { createServer as createViteServer } from 'vite';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import { db, doc, setDoc, getDocs, collection } from './src/lib/firebase.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 // Initialize Gemini API client
-const ai = new GoogleGenAI();
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
+  httpOptions: {
+    headers: {
+      'User-Agent': 'aistudio-build',
+    },
+  },
+});
 
 interface User {
   id: number;
@@ -1830,130 +1837,186 @@ async function startServer() {
   // 7d. AI Complaint Analysis (Multimodal: Image + Voice Recording)
   app.post('/api/analyze-complaint', async (req: Request, res: Response) => {
     try {
-      const { imageBase64, mimeType, voiceBase64, voiceMimeType, voiceText, notes } = req.body;
+      const { imageBase64, mimeType, voiceBase64, voiceMimeType, voiceText, notes } = req.body || {};
 
       if (!imageBase64 && !voiceBase64 && !voiceText && !notes) {
-        return res.status(400).json({ success: false, message: 'Please provide an image, voice recording, or description to analyze.' });
+        return res.status(400).json({
+          success: false,
+          message: 'Please provide an image, voice recording, or description to analyze.',
+        });
       }
 
-      let aiResult: any = null;
+      if (!process.env.GEMINI_API_KEY) {
+        return res.status(503).json({
+          success: false,
+          message: 'Gemini API key is not configured on the server. Please configure GEMINI_API_KEY in Settings > Secrets.',
+        });
+      }
 
-      try {
-        const contents: any[] = [];
+      const cleanAudio = voiceBase64
+        ? String(voiceBase64).replace(/^data:[^;]+(?:;[^;]+)*;base64,/, '').trim()
+        : '';
+      const cleanVoiceMime = String(voiceMimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+      const hasUsableAudio = cleanAudio.length > 400;
 
-        // 1. Image
-        if (imageBase64) {
-          const cleanBase64 = String(imageBase64).replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
-          contents.push({
+      const cleanImage = imageBase64
+        ? String(imageBase64).replace(/^data:[^;]+(?:;[^;]+)*;base64,/, '').trim()
+        : '';
+      const cleanImageMime = String(mimeType || 'image/jpeg').split(';')[0].trim() || 'image/jpeg';
+      const hasUsableImage = cleanImage.length > 100;
+
+      // If audio was recorded without browser transcript, transcribe it first with gemini-3.5-transcribe
+      let effectiveVoiceText = String(voiceText || '').trim();
+      if (hasUsableAudio && !effectiveVoiceText) {
+        try {
+          const transcribeRes = await Promise.race([
+            ai.models.generateContent({
+              model: 'gemini-3.5-transcribe',
+              contents: {
+                parts: [
+                  {
+                    inlineData: {
+                      data: cleanAudio,
+                      mimeType: cleanVoiceMime,
+                    },
+                  },
+                  { text: 'Transcribe this Indian Railways passenger voice complaint accurately.' },
+                ],
+              },
+            }),
+            new Promise<never>((_, reject) =>
+              setTimeout(() => reject(new Error('Audio transcription timed out.')), 10000)
+            ),
+          ]);
+          const transcribed = (transcribeRes?.text ?? '').trim();
+          if (transcribed) {
+            effectiveVoiceText = transcribed;
+          }
+        } catch (transcribeErr: any) {
+          console.warn('Audio transcription step skipped/failed:', transcribeErr?.message || transcribeErr);
+        }
+      }
+
+      const buildParts = (includeAudio: boolean, includeImage: boolean) => {
+        const parts: any[] = [];
+        if (includeImage && hasUsableImage) {
+          parts.push({
             inlineData: {
-              data: cleanBase64,
-              mimeType: mimeType || 'image/jpeg',
+              data: cleanImage,
+              mimeType: cleanImageMime,
             },
           });
         }
-
-        // 2. Audio voice recording
-        if (voiceBase64) {
-          const cleanAudio = String(voiceBase64).replace(/^data:audio\/[a-zA-Z0-9+.-]+;base64,/, '');
-          contents.push({
+        if (includeAudio && hasUsableAudio) {
+          parts.push({
             inlineData: {
               data: cleanAudio,
-              mimeType: voiceMimeType || 'audio/webm',
+              mimeType: cleanVoiceMime,
             },
           });
         }
-
-        // 3. Prompt text
-        const promptText = `
-You are the AI Grievance Classification Engine for Indian Railways (RailCare / Vyom Rath).
+        const promptText = `You are the AI Grievance Classification Engine for Indian Railways (RailCare / Vyom Rath).
 Analyze the uploaded passenger incident image and/or audio voice recording or notes.
-Passenger voice notes: "${voiceText || notes || 'Inspect passenger uploaded evidence image.'}"
+Passenger voice notes: "${effectiveVoiceText || notes || 'Inspect passenger uploaded evidence.'}"
 
-Respond ONLY with a valid JSON object (no markdown, no backticks, just raw JSON) adhering to:
-{
-  "category": "Cleanliness" | "Catering and Food Quality" | "Electrical Issues" | "Water Availability" | "Security and Safety" | "Staff Behaviour" | "Coach Maintenance",
-  "subject": "Concise summary in 6-12 words",
-  "description": "Clear, professional, and detailed report of what is observed in the image/audio, suitable for station duty technicians to resolve immediately",
-  "severity": "Urgent" | "High" | "Medium" | "Low",
-  "recommendedRole": "Coach Electrician & AC Technician" | "Railway Coach Plumber & Sanitation Worker" | "Coach Cleaning & Housekeeping Worker" | "Coach Mechanical Technician" | "Approved Pantry & Food Delivery Assistant" | "General Passenger & Luggage Assistance Worker" | "Emergency First-Aid & Medical Assistant",
-  "locationHint": "e.g. Coach Washroom, Upper Berth, Window side switch, Pantry car, Door concourse",
-  "detectedIssues": ["issue 1", "issue 2"],
-  "confidence": "94%",
-  "transcribedText": "Transcribed passenger voice note if audio was supplied"
-}
-`;
-        contents.push(promptText);
+Choose the single best category from: Cleanliness, Catering and Food Quality, Electrical Issues, Water Availability, Security and Safety, Staff Behaviour, Coach Maintenance.
+Choose severity from: Urgent, High, Medium, Low.
+Choose recommendedRole from: Coach Electrician & AC Technician, Railway Coach Plumber & Sanitation Worker, Coach Cleaning & Housekeeping Worker, Coach Mechanical Technician, Approved Pantry & Food Delivery Assistant, General Passenger & Luggage Assistance Worker, Emergency First-Aid & Medical Assistant.
+If audio was provided, include an accurate transcription in transcribedText.`;
+        parts.push({ text: promptText });
+        return parts;
+      };
 
-        const response = await ai.models.generateContent({
-          model: 'gemini-3.8-flash',
-          contents,
+      const callClassify = async (parts: any[]) => {
+        const timeoutMs = 15000;
+        let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+        const timeoutPromise = new Promise<never>((_, reject) => {
+          timeoutHandle = setTimeout(() => reject(new Error('AI analysis request timed out.')), timeoutMs);
         });
-
-        const responseText = response.text || '';
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          aiResult = JSON.parse(jsonMatch[0]);
+        try {
+          return await Promise.race([
+            ai.models.generateContent({
+              model: 'gemini-4-hydrogen',
+              contents: { parts },
+              config: {
+                thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+                responseMimeType: 'application/json',
+                responseSchema: {
+                  type: Type.OBJECT,
+                  properties: {
+                    category: { type: Type.STRING },
+                    subject: { type: Type.STRING },
+                    description: { type: Type.STRING },
+                    severity: { type: Type.STRING },
+                    recommendedRole: { type: Type.STRING },
+                    locationHint: { type: Type.STRING },
+                    detectedIssues: {
+                      type: Type.ARRAY,
+                      items: { type: Type.STRING },
+                    },
+                    confidence: { type: Type.STRING },
+                    transcribedText: { type: Type.STRING },
+                  },
+                  required: ['category', 'subject', 'description', 'severity', 'recommendedRole'],
+                },
+              },
+            }),
+            timeoutPromise,
+          ]);
+        } finally {
+          if (timeoutHandle) clearTimeout(timeoutHandle);
         }
-      } catch (genErr) {
-        console.warn('Gemini generateContent error, using intelligent fallback parser:', genErr);
+      };
+
+      let response;
+      try {
+        // When we already have a spoken transcript, classify cleanly with text (+ optional image) unless audio is needed
+        response = await callClassify(buildParts(!effectiveVoiceText && hasUsableAudio, true));
+      } catch (primaryErr: any) {
+        const errStatus = typeof primaryErr?.status === 'number' ? primaryErr.status : 0;
+        const isAuthOrRateError = errStatus === 403 || errStatus === 429;
+        // If browser MediaRecorder produced an unreadable audio chunk while we have text/image/notes, retry without audio
+        if (!isAuthOrRateError && hasUsableAudio && (effectiveVoiceText || notes || hasUsableImage)) {
+          response = await callClassify(buildParts(false, true));
+        } else {
+          throw primaryErr;
+        }
       }
 
-      // Intelligent heuristic fallback if Gemini was offline / rate limited / no key
-      if (!aiResult) {
-        const combinedText = `${voiceText || ''} ${notes || ''}`.toLowerCase();
-        let category = 'Cleanliness';
-        let role = 'Coach Cleaning & Housekeeping Worker';
-        let subject = 'Passenger Reported Grievance';
-        let description = 'Visual and voice inspection indicates an onboard service issue requiring station attention.';
-        let severity: 'Urgent' | 'High' | 'Medium' | 'Low' = 'Medium';
-        let issues: string[] = ['Incident evidence recorded', 'Platform specialist alerted'];
-
-        if (combinedText.includes('water') || combinedText.includes('flush') || combinedText.includes('leak') || combinedText.includes('tap') || combinedText.includes('basin') || combinedText.includes('toilet') || combinedText.includes('washroom')) {
-          category = combinedText.includes('leak') || combinedText.includes('tap') ? 'Water Availability' : 'Cleanliness';
-          role = 'Railway Coach Plumber & Sanitation Worker';
-          subject = 'Washroom / Plumbing Failure in Carriage';
-          description = 'Toilet, basin, or overhead plumbing issue detected. Water refill or valve repair required at next station.';
-          severity = 'High';
-          issues = ['Water or sanitation issue', 'Plumber attention required'];
-        } else if (combinedText.includes('ac') || combinedText.includes('cool') || combinedText.includes('light') || combinedText.includes('fan') || combinedText.includes('charge') || combinedText.includes('charging') || combinedText.includes('switch') || combinedText.includes('socket')) {
-          category = 'Electrical Issues';
-          role = 'Coach Electrician & AC Technician';
-          subject = 'Electrical / Air Conditioning Defect in Coach';
-          description = 'Power supply, reading lamp, mobile charging socket, or AC blower malfunction reported by passenger.';
-          severity = 'High';
-          issues = ['Electrical circuit inspection needed', 'AC temperature / charging check'];
-        } else if (combinedText.includes('food') || combinedText.includes('meal') || combinedText.includes('catering') || combinedText.includes('stale') || combinedText.includes('tea') || combinedText.includes('coffee') || combinedText.includes('pantry') || combinedText.includes('water bottle')) {
-          category = 'Catering and Food Quality';
-          role = 'Approved Pantry & Food Delivery Assistant';
-          subject = 'Food Quality or Catering Defect';
-          description = 'Catering meal packaging, freshness, or pantry delivery defect logged for IRCTC supervision.';
-          severity = 'Medium';
-          issues = ['Pantry meal replacement required', 'Quality seal inspection'];
-        } else if (combinedText.includes('thief') || combinedText.includes('theft') || combinedText.includes('fight') || combinedText.includes('safe') || combinedText.includes('harass') || combinedText.includes('security') || combinedText.includes('emergency')) {
-          category = 'Security and Safety';
-          role = 'Emergency First-Aid & Medical Assistant';
-          subject = 'Priority Railway Safety & Protection Assistance';
-          description = 'Passenger requested immediate security verification or safety sahayak escort.';
-          severity = 'Urgent';
-          issues = ['RPF alert suggested', 'Immediate officer escort'];
-        } else if (imageBase64) {
-          subject = 'Visual Grievance Detected in Coach';
-          description = 'Passenger uploaded an image evidencing coach maintenance or sanitation concern.';
-          issues = ['Image captured on platform/coach'];
-        }
-
-        aiResult = {
-          category,
-          subject,
-          description,
-          severity,
-          recommendedRole: role,
-          locationHint: 'Passenger Coach / Berth area',
-          detectedIssues: issues,
-          confidence: '89% (Railway Vision Classifier)',
-          transcribedText: voiceText || undefined,
-        };
+      const responseText = (response?.text ?? '').trim();
+      const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        return res.status(502).json({
+          success: false,
+          message: 'AI returned an unreadable response format. Please try again.',
+        });
       }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+      const allowedCategories = [
+        'Cleanliness',
+        'Catering and Food Quality',
+        'Electrical Issues',
+        'Water Availability',
+        'Security and Safety',
+        'Staff Behaviour',
+        'Coach Maintenance',
+      ];
+      const allowedSeverities = ['Urgent', 'High', 'Medium', 'Low'];
+
+      const aiResult = {
+        category: allowedCategories.includes(parsed.category) ? parsed.category : 'Cleanliness',
+        subject: String(parsed.subject || 'Railway Grievance Reported').trim(),
+        description: String(parsed.description || effectiveVoiceText || notes || 'Passenger reported an onboard railway issue.').trim(),
+        severity: allowedSeverities.includes(parsed.severity) ? parsed.severity : 'High',
+        recommendedRole: String(parsed.recommendedRole || 'Coach Cleaning & Housekeeping Worker').trim(),
+        locationHint: String(parsed.locationHint || 'Passenger Coach / Berth area').trim(),
+        detectedIssues: Array.isArray(parsed.detectedIssues) ? parsed.detectedIssues.slice(0, 5) : [],
+        confidence: String(parsed.confidence || '95%'),
+        transcribedText: parsed.transcribedText
+          ? String(parsed.transcribedText).trim()
+          : (effectiveVoiceText || undefined),
+      };
 
       res.json({
         success: true,
@@ -1961,7 +2024,22 @@ Respond ONLY with a valid JSON object (no markdown, no backticks, just raw JSON)
       });
     } catch (err: any) {
       console.error('Analyze complaint error:', err);
-      res.status(500).json({ success: false, message: 'Server error during AI complaint analysis.' });
+      const status = typeof err?.status === 'number' ? err.status : 502;
+      const errMsg = String(err?.message || '');
+      let message = 'Unable to complete AI analysis right now. Please try again or submit directly.';
+      if (status === 403 || /API_KEY|API key|PERMISSION_DENIED/i.test(errMsg)) {
+        message = 'AI service credentials could not be verified. Check your API key in Settings > Secrets.';
+      } else if (status === 400 && /media data|empty|corrupted|malformed|audio|image/i.test(errMsg)) {
+        message = 'Voice audio clip was too short or unreadable. Please speak for 1-2 seconds, type your issue, or pick a quick scenario.';
+      } else if (status === 429) {
+        message = 'AI service is temporarily busy (rate limit reached). Please wait a moment and try again.';
+      } else if (errMsg.includes('timed out')) {
+        message = 'AI analysis took too long to respond. Please try again.';
+      }
+      res.status(status >= 400 && status < 600 ? status : 502).json({
+        success: false,
+        message,
+      });
     }
   });
 

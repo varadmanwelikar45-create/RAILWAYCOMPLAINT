@@ -123,6 +123,7 @@ const loadStoredPasswords = (): Record<string, string> => {
 const normalizeComplaint = (c: any, index: number): Complaint => {
   const nowIso = new Date().toISOString().replace('T', ' ').slice(0, 19);
   return {
+    ...c,
     id: typeof c?.id === 'number' ? c.id : index + 1,
     complaintId: String(c?.complaintId || c?.complaint_id || `RC${1001 + index}`),
     userId: Number(c?.userId || c?.user_id || 1),
