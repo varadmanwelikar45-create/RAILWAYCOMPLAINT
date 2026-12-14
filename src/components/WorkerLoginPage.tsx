@@ -6,7 +6,6 @@ import {
   AlertCircle, 
   Eye, 
   EyeOff, 
-  Shield, 
   Camera, 
   Train,
   UserPlus
@@ -87,6 +86,7 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [verificationPhoto, setVerificationPhoto] = useState<string>(PRESET_WORKER_PHOTOS[0].url);
+  const [photoError, setPhotoError] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -146,6 +146,7 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
       ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       setVerificationPhoto(dataUrl);
+      setPhotoError(false);
       stopCameraStream();
     }
   };
@@ -164,6 +165,7 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
       const result = event.target?.result;
       if (typeof result === 'string') {
         setVerificationPhoto(result);
+        setPhotoError(false);
         setError(null);
       }
     };
@@ -175,6 +177,7 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
     setPassword('Worker@1234');
     if (prof.photo) {
       setVerificationPhoto(prof.photo);
+      setPhotoError(false);
     }
     setError(null);
 
@@ -222,53 +225,52 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
       <div className="flex items-center justify-between mb-6">
         <button
           onClick={onBack || (() => onNavigate('landing'))}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#202A2B] hover:text-[#B94A3A] transition cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-zinc-200 hover:text-white transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-[#B94A3A]" />
-          <span>Back to Home</span>
+          <ArrowLeft className="w-4 h-4 text-blue-400" />
+          <span>Back</span>
         </button>
 
         <div className="flex items-center gap-2 text-xs font-semibold">
-          <span className="text-[#526365]">Need to register as worker?</span>
+          <span className="text-zinc-400">Need to register as worker?</span>
           <button
             onClick={() => onNavigate('worker-register')}
-            className="text-[#007D99] underline hover:text-[#00B8D9] font-bold cursor-pointer"
+            className="text-blue-400 underline hover:text-blue-300 font-bold cursor-pointer"
           >
             Create Worker Profile
           </button>
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-[#DDE4E6] p-6 sm:p-10 shadow-sm max-w-2xl mx-auto">
+      <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-6 sm:p-10 max-w-2xl mx-auto">
         <div className="flex items-center gap-2.5 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-[#202A2B] text-[#65D6B0] flex items-center justify-center shadow-xs">
+          <div className="w-10 h-10 rounded-xl bg-blue-600/15 border border-blue-500/45 text-blue-400 flex items-center justify-center">
             <Train className="w-5 h-5" />
           </div>
           <div>
-            <span className="px-2.5 py-0.5 bg-[#D7F7FC] text-[#007D99] text-[10px] font-black rounded-md tracking-wider uppercase border border-[#00B8D9]/40">
-              VYOM RATH
+            <span className="text-[10px] font-black tracking-wider uppercase text-blue-400">
+              VYOM <span className="text-red-500">RATH</span>
             </span>
-            <span className="text-xs text-[#526365] font-medium ml-2">Worker Duty Hub</span>
+            <span className="text-xs text-zinc-400 font-medium ml-2">· Worker Duty Hub</span>
           </div>
         </div>
 
-        <h1 className="text-2xl sm:text-3xl font-black text-[#202A2B] tracking-tight mt-2">
+        <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-2">
           Worker Sign In
         </h1>
-        <p className="text-xs text-[#526365] mt-1 mb-6">
+        <p className="text-xs text-zinc-400 mt-1 mb-6">
           Sign in to check station calls, manage on-duty availability, and accept passenger assistance requests.
         </p>
 
         {/* Quick Demo Worker Sign-In Box */}
-        <div className="mb-6 p-4 rounded-2xl bg-[#F8FAFB] border border-[#DDE4E6] space-y-3">
+        <div className="mb-6 p-4 rounded-2xl bg-[#18181D] border border-blue-900/40 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-black text-[#202A2B] uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#00B8D9] animate-pulse"></span>
+            <span className="text-xs font-black text-white uppercase tracking-wider">
               ⚡ Quick Demo Worker Login
             </span>
-            <span className="text-[10px] text-[#526365] font-semibold">One-Click Access</span>
+            <span className="text-[10px] text-blue-400 font-semibold">One-Click Access</span>
           </div>
-          <p className="text-[11px] text-[#526365]">
+          <p className="text-[11px] text-zinc-400">
             Choose an active duty profile to prefill credentials and enter the station workforce dashboard:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -279,25 +281,25 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
                   key={prof.workerId}
                   className={`p-2.5 rounded-xl border transition flex items-center justify-between gap-2 ${
                     isSelected
-                      ? 'bg-[#D7F7FC] border-[#00B8D9] shadow-2xs'
-                      : 'bg-white border-[#DDE4E6] hover:border-[#00B8D9]/50'
+                      ? 'bg-blue-950/40 border-blue-500/70'
+                      : 'bg-[#111114] border-zinc-800 hover:border-blue-600/60'
                   }`}
                 >
                   <div className="min-w-0">
-                    <div className="font-bold text-xs text-[#202A2B] flex items-center gap-1.5">
+                    <div className="font-bold text-xs text-white flex items-center gap-1.5">
                       <span className="truncate">{prof.name}</span>
-                      <span className="text-[10px] px-1.5 py-0.2 bg-[#DDE4E6] rounded text-[#202A2B] font-mono shrink-0">
+                      <span className="text-[10px] px-1.5 py-0.5 bg-zinc-800 rounded text-blue-300 font-mono shrink-0">
                         {prof.workerId}
                       </span>
                     </div>
-                    <div className="text-[10px] text-[#526365] truncate">
+                    <div className="text-[10px] text-zinc-400 truncate">
                       {prof.role} · {prof.station}
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleSelectDemoWorker(prof, true)}
-                    className="shrink-0 px-2 py-1 bg-[#007D99] hover:bg-[#00B8D9] text-white text-[11px] font-bold rounded-lg transition cursor-pointer shadow-2xs"
+                    className="shrink-0 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold rounded-lg transition cursor-pointer"
                   >
                     Sign In
                   </button>
@@ -308,25 +310,25 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
         </div>
 
         {error && (
-          <div className="mb-6 p-4 rounded-xl bg-[#FBE0E6] border border-[#D72645]/40 text-[#92182D] text-xs space-y-2">
+          <div className="mb-6 p-4 rounded-xl bg-red-950/50 border border-red-700/60 text-red-300 text-xs space-y-2">
             <div className="flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-[#D72645] mt-0.5" />
-              <span className="font-semibold text-[#92182D]">{error}</span>
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+              <span className="font-semibold text-red-300">{error}</span>
             </div>
-            <div className="pt-2 border-t border-[#D72645]/20 flex flex-wrap items-center gap-2 justify-between">
+            <div className="pt-2 border-t border-red-800/40 flex flex-wrap items-center gap-2 justify-between">
               <button
                 type="button"
                 onClick={() => handleSelectDemoWorker(DEMO_WORKER_PROFILES[0], true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#007D99] hover:bg-[#00B8D9] text-white font-bold rounded-lg text-[11px] transition cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-[11px] transition cursor-pointer"
               >
                 <span>Use Demo Profile (WRK-101)</span>
               </button>
               <button
                 type="button"
                 onClick={() => onNavigate('worker-register')}
-                className="inline-flex items-center gap-1.5 px-3 py-1 bg-white hover:bg-[#F8FAFB] text-[#202A2B] font-bold rounded-lg text-[11px] border border-[#DDE4E6] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#18181D] hover:bg-[#1F1F26] text-zinc-100 font-bold rounded-lg text-[11px] border border-zinc-700 transition cursor-pointer"
               >
-                <UserPlus className="w-3.5 h-3.5 text-[#007D99]" />
+                <UserPlus className="w-3.5 h-3.5 text-red-400" />
                 <span>Register as Worker</span>
               </button>
             </div>
@@ -337,42 +339,45 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
           
           {/* Worker ID / Email / Mobile */}
           <div>
-            <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-              Worker ID, Registered Email, or Mobile <span className="text-[#D72645]">*</span>
+            <label htmlFor="worker-login-id" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+              Worker ID, Registered Email, or Mobile <span className="text-red-500">*</span>
             </label>
             <input
+              id="worker-login-id"
               type="text"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="e.g. WRK-101 or ramesh.verma@worker.railcare.gov.in"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#00B8D9] focus:border-transparent shadow-2xs"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-500"
             />
           </div>
 
           {/* Password */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider">
-                Password <span className="text-[#D72645]">*</span>
+              <label htmlFor="worker-login-password" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
+                Password <span className="text-red-500">*</span>
               </label>
-              <span className="text-[10px] text-[#526365]">
-                Demo accounts password: <span className="font-mono font-bold text-[#007D99]">Worker@1234</span>
+              <span className="text-[10px] text-zinc-400">
+                Demo accounts password: <span className="font-mono font-bold text-blue-400">Worker@1234</span>
               </span>
             </div>
             <div className="relative">
               <input
+                id="worker-login-password"
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter worker password"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#00B8D9] focus:border-transparent pr-10 shadow-2xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-blue-500 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-2.5 text-[#7E9092] hover:text-[#202A2B] cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-2.5 text-zinc-400 hover:text-white cursor-pointer"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -380,19 +385,19 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
           </div>
 
           {/* Station Verification Photo */}
-          <div className="pt-2 border-t border-[#DDE4E6] space-y-2">
+          <div className="pt-2 border-t border-zinc-800 space-y-2">
             <div className="flex items-center justify-between">
-              <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider">
+              <label className="block text-xs font-bold text-zinc-300 uppercase tracking-wider">
                 Duty Verification Photo
               </label>
-              <span className="text-[10px] font-semibold text-[#1E6B52] bg-[#DDF8EF] border border-[#65D6B0]/40 px-2 py-0.5 rounded-full">
+              <span className="text-[10px] font-semibold text-emerald-400">
                 Railway Security Verified
               </span>
             </div>
 
             {/* Camera View */}
             {isCameraActive && (
-              <div className="rounded-xl border-2 border-[#00B8D9] bg-[#202A2B] p-3 space-y-3">
+              <div className="rounded-xl border border-blue-600/60 bg-[#09090B] p-3 space-y-3">
                 <div className="relative rounded-lg overflow-hidden aspect-video bg-black flex items-center justify-center">
                   <video ref={videoRef} playsInline muted className="w-full h-full object-cover" />
                 </div>
@@ -400,14 +405,14 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
                   <button
                     type="button"
                     onClick={stopCameraStream}
-                    className="px-3 py-1.5 text-xs text-white hover:text-[#D7F7FC] cursor-pointer"
+                    className="px-3 py-1.5 text-xs text-zinc-300 hover:text-white cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="button"
                     onClick={captureCameraPhoto}
-                    className="px-4 py-1.5 bg-[#007D99] text-white text-xs font-bold rounded-lg cursor-pointer"
+                    className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg cursor-pointer"
                   >
                     Capture
                   </button>
@@ -416,29 +421,37 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
             )}
 
             {cameraError && (
-              <p className="text-[11px] text-[#92182D] bg-[#FBE0E6] p-2 rounded-lg">{cameraError}</p>
+              <p className="text-[11px] text-red-300 bg-red-950/50 border border-red-800/50 p-2 rounded-lg">{cameraError}</p>
             )}
 
             {/* Presets and Upload */}
             <div className="flex items-center gap-3">
-              <img
-                src={verificationPhoto}
-                alt="Selected verification photo"
-                className="w-12 h-12 rounded-xl object-cover border border-[#DDE4E6]"
-              />
+              {photoError ? (
+                <div className="w-12 h-12 rounded-xl bg-[#18181D] border border-zinc-700 flex items-center justify-center text-blue-400 font-black text-sm">
+                  ID
+                </div>
+              ) : (
+                <img
+                  src={verificationPhoto}
+                  alt="Selected verification photo"
+                  referrerPolicy="no-referrer"
+                  onError={() => setPhotoError(true)}
+                  className="w-12 h-12 rounded-xl object-cover border border-blue-800/50 bg-[#18181D]"
+                />
+              )}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={startCamera}
-                  className="px-2.5 py-1.5 bg-[#F0F4F6] hover:bg-[#D7F7FC] text-[#202A2B] text-xs font-bold rounded-lg border border-[#DDE4E6] flex items-center gap-1.5 cursor-pointer"
+                  className="px-2.5 py-1.5 bg-[#18181D] hover:bg-blue-950/40 text-zinc-100 text-xs font-bold rounded-lg border border-zinc-700 hover:border-blue-600/60 flex items-center gap-1.5 cursor-pointer"
                 >
-                  <Camera className="w-3.5 h-3.5 text-[#007D99]" />
+                  <Camera className="w-3.5 h-3.5 text-blue-400" />
                   <span>Take Photo</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="px-2.5 py-1.5 bg-[#F0F4F6] hover:bg-[#D7F7FC] text-[#202A2B] text-xs font-bold rounded-lg border border-[#DDE4E6] cursor-pointer"
+                  className="px-2.5 py-1.5 bg-[#18181D] hover:bg-blue-950/40 text-zinc-100 text-xs font-bold rounded-lg border border-zinc-700 hover:border-blue-600/60 cursor-pointer"
                 >
                   Upload File
                 </button>
@@ -458,22 +471,22 @@ export const WorkerLoginPage: React.FC<WorkerLoginPageProps> = ({
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3.5 px-4 bg-[#007D99] hover:bg-[#00B8D9] text-white font-extrabold text-xs rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer border border-[#007D99] ${
+              className={`w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
                 loading ? 'opacity-70 cursor-not-allowed' : ''
               }`}
             >
-              <Briefcase className="w-4 h-4 text-[#D7F7FC]" />
+              <Briefcase className="w-4 h-4" />
               <span>{loading ? 'Verifying Credentials...' : 'Sign In as Worker'}</span>
             </button>
           </div>
 
         </form>
 
-        <div className="mt-6 pt-4 border-t border-[#DDE4E6] text-center text-xs text-[#526365]">
+        <div className="mt-6 pt-4 border-t border-zinc-800 text-center text-xs text-zinc-400">
           <span>New to VYOM RATH Workforce? </span>
           <button
             onClick={() => onNavigate('worker-register')}
-            className="text-[#007D99] font-bold hover:underline cursor-pointer"
+            className="text-blue-400 font-bold hover:text-blue-300 hover:underline cursor-pointer"
           >
             Register Here &rarr;
           </button>

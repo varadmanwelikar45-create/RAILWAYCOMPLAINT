@@ -7,16 +7,13 @@ import {
   CheckCircle2, 
   AlertCircle, 
   X, 
-  ArrowRight, 
   Bot, 
-  ShieldCheck, 
   Radio, 
   Send,
   Train,
   Check,
   RefreshCw,
-  Clock,
-  ExternalLink
+  Clock
 } from 'lucide-react';
 import { Complaint, ComplaintCategory, AIComplaintAnalysis, User } from '../types';
 
@@ -78,8 +75,6 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
   const recognitionRef = useRef<any>(null);
   const timerRef = useRef<any>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
 
   useEffect(() => {
     return () => {
@@ -260,67 +255,68 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-3xl border border-[#DDE4E6] shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 relative my-8">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="bg-[#111114] rounded-3xl border border-zinc-800 shadow-2xl max-w-2xl w-full p-6 sm:p-8 space-y-6 relative my-8">
         
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-5 right-5 text-slate-400 hover:text-slate-800 p-2 rounded-full hover:bg-slate-100 transition cursor-pointer"
+          aria-label="Close voice assistant"
+          className="absolute top-5 right-5 text-zinc-400 hover:text-white p-2 rounded-full hover:bg-zinc-800 transition cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-[#DDF8EF] border border-[#65D6B0] flex items-center justify-center text-[#1E6B52] shadow-xs shrink-0">
-            <Bot className="w-6 h-6 text-[#1E6B52]" />
+          <div className="w-12 h-12 rounded-2xl bg-blue-950/60 border border-blue-700/60 flex items-center justify-center text-blue-400 shadow-xs shrink-0">
+            <Bot className="w-6 h-6 text-blue-400" />
           </div>
 
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#D7F7FC] text-[#007D99] text-[10px] font-black uppercase tracking-wider border border-[#00B8D9]/40">
-              <Sparkles className="w-3 h-3 text-[#007D99]" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-950/60 text-blue-300 text-[10px] font-black uppercase tracking-wider border border-blue-800/60">
+              <Sparkles className="w-3 h-3 text-blue-400" />
               <span>AI Railway Sahayak Voice Conversation</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-[#202A2B] tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
               Speak Your Railway Grievance
             </h2>
           </div>
         </div>
 
         {/* 3-Step Coordination Flow Banner */}
-        <div className="bg-[#F8FAFB] border border-[#DDE4E6] rounded-2xl p-3.5 text-xs">
-          <span className="text-[10px] uppercase tracking-wider font-black text-[#526365] block mb-2">
+        <div className="bg-[#18181D] border border-zinc-800 rounded-2xl p-3.5 text-xs">
+          <span className="text-[10px] uppercase tracking-wider font-black text-zinc-400 block mb-2">
             3-Panel Government Coordination Ecosystem:
           </span>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             
             <div className={`p-2.5 rounded-xl border flex flex-col justify-between ${
-              createdComplaint ? 'bg-[#DDF8EF] border-[#65D6B0]/60 text-[#1E6B52]' : 'bg-white border-[#DDE4E6] text-[#202A2B]'
+              createdComplaint ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300' : 'bg-[#111114] border-blue-800/50 text-white'
             }`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="font-black text-[11px]">1. Passenger Voice</span>
-                {createdComplaint ? <Check className="w-3.5 h-3.5 text-[#1E6B52]" /> : <Radio className="w-3.5 h-3.5 text-[#007D99]" />}
+                {createdComplaint ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Radio className="w-3.5 h-3.5 text-blue-400" />}
               </div>
-              <p className="text-[10px] text-[#526365]">Passenger speaks to AI → AI analyzes issue</p>
+              <p className="text-[10px] text-zinc-400">Passenger speaks to AI → AI analyzes issue</p>
             </div>
 
             <div className={`p-2.5 rounded-xl border flex flex-col justify-between ${
-              createdComplaint ? 'bg-amber-50 border-amber-300 text-amber-900 animate-pulse' : 'bg-white border-[#DDE4E6] text-[#526365]'
+              createdComplaint ? 'bg-amber-950/50 border-amber-700/60 text-amber-300 animate-pulse' : 'bg-[#111114] border-zinc-800 text-zinc-400'
             }`}>
               <div className="flex items-center justify-between mb-1">
                 <span className="font-black text-[11px]">2. Officer Control</span>
-                <Clock className="w-3.5 h-3.5 text-amber-700" />
+                <Clock className="w-3.5 h-3.5 text-amber-400" />
               </div>
-              <p className="text-[10px] text-[#526365]">Officer reviews &amp; approves gig worker</p>
+              <p className="text-[10px] text-zinc-400">Officer reviews &amp; approves gig worker</p>
             </div>
 
-            <div className="p-2.5 rounded-xl border bg-white border-[#DDE4E6] text-[#526365] flex flex-col justify-between">
+            <div className="p-2.5 rounded-xl border bg-[#111114] border-zinc-800 text-zinc-400 flex flex-col justify-between">
               <div className="flex items-center justify-between mb-1">
                 <span className="font-black text-[11px]">3. Gig Worker</span>
-                <Train className="w-3.5 h-3.5 text-[#526365]" />
+                <Train className="w-3.5 h-3.5 text-blue-400" />
               </div>
-              <p className="text-[10px] text-[#526365]">Worker gets alert &amp; proceeds to coach</p>
+              <p className="text-[10px] text-zinc-400">Worker gets alert &amp; proceeds to coach</p>
             </div>
 
           </div>
@@ -333,61 +329,64 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
             {/* Coach & Train Inputs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="font-bold text-[#526365] block mb-1">Train Number / Name:</label>
+                <label htmlFor="voice-train-info" className="font-bold text-zinc-300 block mb-1">Train Number / Name:</label>
                 <input
+                  id="voice-train-info"
                   type="text"
                   value={trainInfo}
                   onChange={(e) => setTrainInfo(e.target.value)}
-                  className="w-full px-3 py-2 bg-white rounded-xl border border-[#DDE4E6] text-[#202A2B] font-bold focus:outline-none focus:border-[#65D6B0]"
+                  className="w-full px-3 py-2 bg-[#18181D] rounded-xl border border-zinc-700 text-zinc-100 placeholder:text-zinc-500 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
                   placeholder="e.g. 12951 / Mumbai Rajdhani"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-[#526365] block mb-1">Coach &amp; Berth Location:</label>
+                <label htmlFor="voice-coach-berth" className="font-bold text-zinc-300 block mb-1">Coach &amp; Berth Location:</label>
                 <input
+                  id="voice-coach-berth"
                   type="text"
                   value={coachBerth}
                   onChange={(e) => setCoachBerth(e.target.value)}
-                  className="w-full px-3 py-2 bg-white rounded-xl border border-[#DDE4E6] text-[#202A2B] font-bold focus:outline-none focus:border-[#65D6B0]"
+                  className="w-full px-3 py-2 bg-[#18181D] rounded-xl border border-zinc-700 text-zinc-100 placeholder:text-zinc-500 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
                   placeholder="e.g. Coach B3, Berth 24"
                 />
               </div>
             </div>
 
             {/* Microphone Centerpiece */}
-            <div className="bg-white border-2 border-dashed border-[#DDE4E6] rounded-3xl p-6 text-center space-y-4">
+            <div className="bg-[#18181D] border-2 border-dashed border-zinc-700 rounded-3xl p-6 text-center space-y-4">
               
               <div className="relative inline-block">
                 {isListening && (
                   <>
-                    <span className="absolute -inset-3 rounded-full bg-[#65D6B0]/30 animate-ping pointer-events-none" />
-                    <span className="absolute -inset-6 rounded-full bg-[#65D6B0]/15 animate-pulse pointer-events-none" />
+                    <span className="absolute -inset-3 rounded-full bg-red-600/30 animate-ping pointer-events-none" />
+                    <span className="absolute -inset-6 rounded-full bg-red-600/15 animate-pulse pointer-events-none" />
                   </>
                 )}
 
                 <button
                   onClick={isListening ? () => handleStopListeningAndProcess() : handleStartListening}
                   disabled={aiAnalyzing}
+                  aria-label={isListening ? 'Stop recording and process' : 'Start microphone'}
                   className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-lg cursor-pointer relative z-10 ${
                     isListening
-                      ? 'bg-[#B94A3A] text-white ring-4 ring-[#B94A3A]/40'
-                      : 'bg-[#202A2B] hover:bg-[#202A2B]/90 text-[#65D6B0]'
+                      ? 'bg-red-600 text-white ring-4 ring-red-600/40'
+                      : 'bg-[#111114] hover:bg-red-950/60 text-red-500 border-2 border-red-600/70'
                   }`}
                 >
                   {isListening ? (
                     <MicOff className="w-8 h-8 animate-pulse text-white" />
                   ) : (
-                    <Mic className="w-8 h-8 text-[#65D6B0]" />
+                    <Mic className="w-8 h-8 text-red-500" />
                   )}
                 </button>
               </div>
 
               <div>
-                <h4 className="text-sm font-black text-[#202A2B]">
+                <h4 className="text-sm font-black text-white tabular-nums">
                   {isListening ? `Listening... (${recordingSeconds}s) Speak your issue` : 'Click Microphone to Speak'}
                 </h4>
-                <p className="text-xs text-[#526365] mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
                   {isListening
                     ? 'Say what is wrong (e.g. flush leaking, AC not cooling, meal stale). Click again when finished.'
                     : 'AI will transcribe your speech, classify the severity, and send it directly to the Officer Control Room.'}
@@ -395,14 +394,14 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
               </div>
 
               {/* Live Audio Transcript Display */}
-              <div className="min-h-[50px] bg-[#F8FAFB] rounded-2xl p-3 border border-[#DDE4E6] text-xs text-left">
-                <span className="text-[10px] uppercase font-bold text-[#7E9092] block mb-1">
+              <div className="min-h-[50px] bg-[#111114] rounded-2xl p-3 border border-zinc-800 text-xs text-left">
+                <span className="text-[10px] uppercase font-bold text-zinc-500 block mb-1">
                   Live Voice Transcript:
                 </span>
                 {speechTranscript ? (
-                  <p className="text-[#202A2B] font-medium italic">"{speechTranscript}"</p>
+                  <p className="text-zinc-100 font-medium italic">"{speechTranscript}"</p>
                 ) : (
-                  <p className="text-slate-400 italic">Microphone idle. Click above or type below.</p>
+                  <p className="text-zinc-500 italic">Microphone idle. Click above or type below.</p>
                 )}
               </div>
 
@@ -412,13 +411,14 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                   type="text"
                   value={speechTranscript}
                   onChange={(e) => setSpeechTranscript(e.target.value)}
+                  aria-label="Type voice grievance fallback"
                   placeholder="Or type what you would say to AI..."
-                  className="flex-1 px-3.5 py-2 bg-white rounded-xl border border-[#DDE4E6] text-xs text-[#202A2B] focus:outline-none focus:border-[#65D6B0]"
+                  className="flex-1 px-3.5 py-2 bg-[#111114] rounded-xl border border-zinc-700 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
                 <button
                   onClick={() => handleStopListeningAndProcess()}
                   disabled={!speechTranscript.trim() || aiAnalyzing}
-                  className="px-4 py-2 bg-[#202A2B] text-[#65D6B0] rounded-xl text-xs font-bold transition hover:bg-[#202A2B]/90 disabled:opacity-40 cursor-pointer flex items-center gap-1.5"
+                  className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition disabled:opacity-40 cursor-pointer flex items-center gap-1.5"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Send to AI</span>
@@ -429,7 +429,7 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
             {/* Quick Voice Scenarios */}
             <div className="space-y-2">
-              <span className="text-[11px] font-bold text-[#526365] block">
+              <span className="text-[11px] font-bold text-zinc-400 block">
                 Or pick a quick spoken scenario to test:
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -438,10 +438,10 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                     key={i}
                     onClick={() => handlePickScenario(sc)}
                     disabled={aiAnalyzing}
-                    className="p-2.5 bg-[#F8FAFB] hover:bg-[#DDF8EF]/50 border border-[#DDE4E6] hover:border-[#65D6B0] rounded-xl text-left transition cursor-pointer space-y-1 text-xs"
+                    className="p-2.5 bg-[#18181D] hover:bg-[#0D1628] border border-zinc-800 hover:border-blue-500/60 rounded-xl text-left transition cursor-pointer space-y-1 text-xs"
                   >
-                    <div className="font-black text-[#202A2B]">{sc.title}</div>
-                    <div className="text-[11px] text-[#526365] truncate">"{sc.spokenText}"</div>
+                    <div className="font-black text-white">{sc.title}</div>
+                    <div className="text-[11px] text-zinc-400 truncate">"{sc.spokenText}"</div>
                   </button>
                 ))}
               </div>
@@ -452,10 +452,10 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
         {/* AI Analyzing Spinner */}
         {aiAnalyzing && (
-          <div className="bg-[#DDF8EF]/50 border border-[#65D6B0]/40 rounded-2xl p-6 text-center space-y-3">
-            <RefreshCw className="w-8 h-8 text-[#1E6B52] animate-spin mx-auto" />
-            <h4 className="text-sm font-black text-[#1E6B52]">AI Analyzing Spoken Grievance...</h4>
-            <p className="text-xs text-[#526365]">
+          <div className="bg-[#18181D] border border-blue-700/50 rounded-2xl p-6 text-center space-y-3">
+            <RefreshCw className="w-8 h-8 text-blue-400 animate-spin mx-auto" />
+            <h4 className="text-sm font-black text-white">AI Analyzing Spoken Grievance...</h4>
+            <p className="text-xs text-zinc-400">
               Classifying railway service category, severity, and identifying required specialist for officer dispatch.
             </p>
           </div>
@@ -466,70 +466,70 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
           <div className="space-y-5">
             
             {/* Success Card */}
-            <div className="bg-[#DDF8EF] border border-[#65D6B0] rounded-3xl p-6 text-center space-y-3 shadow-xs">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-white border border-[#65D6B0] text-[#1E6B52] flex items-center justify-center">
-                <CheckCircle2 className="w-8 h-8 text-[#1E6B52]" />
+            <div className="bg-emerald-950/30 border border-emerald-700/60 rounded-3xl p-6 text-center space-y-3 shadow-xs">
+              <div className="w-14 h-14 mx-auto rounded-2xl bg-[#111114] border border-emerald-700/60 text-emerald-400 flex items-center justify-center">
+                <CheckCircle2 className="w-8 h-8 text-emerald-400" />
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white text-[#1E6B52] text-[10px] font-black uppercase tracking-wider border border-[#65D6B0]">
+              <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#111114] text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-700/60">
                 Sent to Railway Officer Control Center
               </div>
 
-              <h3 className="text-xl font-black text-[#202A2B]">
+              <h3 className="text-xl font-black text-white tabular-nums">
                 Grievance #{createdComplaint.complaintId} Transmitted!
               </h3>
 
-              <p className="text-xs text-[#526365] max-w-md mx-auto">
-                Your complaint has been successfully analyzed and sent to the <strong>Railway Divisional Officer Control Center</strong>. The Officer will now approve and dispatch an authorized gig worker to your coach.
+              <p className="text-xs text-zinc-300 max-w-md mx-auto">
+                Your complaint has been successfully analyzed and sent to the <strong className="text-white">Railway Divisional Officer Control Center</strong>. The Officer will now approve and dispatch an authorized gig worker to your coach.
               </p>
             </div>
 
             {/* AI Diagnosis Details */}
             {aiAnalysisResult && (
-              <div className="bg-[#F8FAFB] border border-[#DDE4E6] rounded-2xl p-4 text-xs space-y-2.5">
-                <div className="flex items-center justify-between pb-2 border-b border-[#DDE4E6]">
-                  <span className="font-bold text-[#526365] uppercase tracking-wider text-[10px]">
+              <div className="bg-[#18181D] border border-zinc-800 rounded-2xl p-4 text-xs space-y-2.5">
+                <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
+                  <span className="font-bold text-zinc-400 uppercase tracking-wider text-[10px]">
                     AI Analysis Redressal Summary
                   </span>
-                  <span className="font-bold text-[#007D99] bg-[#D7F7FC] px-2 py-0.5 rounded text-[10px]">
+                  <span className="font-bold text-blue-300 bg-blue-950/60 border border-blue-800/50 px-2 py-0.5 rounded text-[10px] tabular-nums">
                     {aiAnalysisResult.confidence || '94% Confidence'}
                   </span>
                 </div>
 
                 <div className="space-y-1">
-                  <div className="font-black text-[#202A2B] text-sm">
+                  <div className="font-black text-white text-sm">
                     {aiAnalysisResult.subject}
                   </div>
-                  <div className="text-[#526365] leading-relaxed">
+                  <div className="text-zinc-300 leading-relaxed">
                     {aiAnalysisResult.description}
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-[#DDE4E6] text-[11px]">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-800 text-[11px]">
                   <div>
-                    <span className="text-[#7E9092] block">Category:</span>
-                    <strong className="text-[#202A2B]">{aiAnalysisResult.category}</strong>
+                    <span className="text-zinc-500 block">Category:</span>
+                    <strong className="text-white">{aiAnalysisResult.category}</strong>
                   </div>
                   <div>
-                    <span className="text-[#7E9092] block">Priority:</span>
-                    <strong className="text-[#B94A3A]">{aiAnalysisResult.severity}</strong>
+                    <span className="text-zinc-500 block">Priority:</span>
+                    <strong className="text-red-400">{aiAnalysisResult.severity}</strong>
                   </div>
                   <div>
-                    <span className="text-[#7E9092] block">Target Specialist:</span>
-                    <strong className="text-[#007D99]">{aiAnalysisResult.recommendedRole}</strong>
+                    <span className="text-zinc-500 block">Target Specialist:</span>
+                    <strong className="text-blue-400">{aiAnalysisResult.recommendedRole}</strong>
                   </div>
                 </div>
 
                 {/* AI Audio Response playback notice */}
                 {aiResponseText && (
-                  <div className="bg-white p-2.5 rounded-xl border border-[#DDE4E6] flex items-center justify-between gap-2 mt-2">
-                    <div className="flex items-center gap-2 text-[#202A2B]">
-                      <Volume2 className="w-4 h-4 text-[#007D99] shrink-0" />
+                  <div className="bg-[#111114] p-2.5 rounded-xl border border-zinc-800 flex items-center justify-between gap-2 mt-2">
+                    <div className="flex items-center gap-2 text-zinc-200">
+                      <Volume2 className={`w-4 h-4 text-blue-400 shrink-0 ${isSpeakingBack ? 'animate-pulse' : ''}`} />
                       <span className="italic text-[11px]">"{aiResponseText}"</span>
                     </div>
                     <button
                       onClick={() => speakAIResponse(aiResponseText)}
-                      className="px-2 py-1 bg-[#F0F4F6] hover:bg-slate-200 text-[#202A2B] rounded text-[10px] font-bold shrink-0 cursor-pointer"
+                      className="px-2.5 py-1 bg-[#18181D] hover:bg-zinc-800 border border-zinc-700 hover:border-blue-500/60 text-zinc-200 rounded text-[10px] font-bold shrink-0 cursor-pointer"
                     >
                       Replay
                     </button>
@@ -542,7 +542,7 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
             <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
               <button
                 onClick={onClose}
-                className="w-full sm:flex-1 py-3 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white rounded-xl text-xs font-black shadow-xs transition cursor-pointer text-center"
+                className="w-full sm:flex-1 py-3 bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-700 hover:to-blue-700 text-white rounded-xl text-xs font-black shadow-xs transition cursor-pointer text-center"
               >
                 Go to Dashboard &amp; Track Resolution
               </button>
@@ -554,7 +554,7 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                   setAiResponseText(null);
                   setAiAnalysisResult(null);
                 }}
-                className="w-full sm:w-auto px-4 py-3 border border-[#DDE4E6] hover:bg-slate-100 text-[#526365] rounded-xl text-xs font-bold transition cursor-pointer"
+                className="w-full sm:w-auto px-4 py-3 bg-[#18181D] border border-zinc-700 hover:bg-zinc-800 text-zinc-200 rounded-xl text-xs font-bold transition cursor-pointer"
               >
                 Register Another Voice Complaint
               </button>
@@ -565,8 +565,8 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
         {/* Error message */}
         {errorMessage && (
-          <div className="p-3 bg-[#FBE0E6] border border-[#D72645]/40 text-[#92182D] rounded-xl text-xs flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#D72645] shrink-0" />
+          <div className="p-3 bg-red-950/60 border border-red-700/60 text-red-200 rounded-xl text-xs flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
             <span>{errorMessage}</span>
           </div>
         )}

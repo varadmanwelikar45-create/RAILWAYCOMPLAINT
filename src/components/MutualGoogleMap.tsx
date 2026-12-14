@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   MapPin, 
   Navigation, 
@@ -6,9 +6,7 @@ import {
   ExternalLink, 
   Compass, 
   Train, 
-  UserCheck, 
   ShieldCheck, 
-  RefreshCw,
   Layers,
   Clock,
   Radio
@@ -198,17 +196,17 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
   const googleMapsEmbedUrl = `https://www.google.com/maps?q=${passengerLat},${passengerLng}&z=18&output=embed`;
 
   return (
-    <div className="bg-white rounded-3xl border border-[#DDE4E6] shadow-xs overflow-hidden">
+    <div className="bg-[#111114] rounded-3xl border border-zinc-800 shadow-2xl overflow-hidden">
       
       {/* Header Bar */}
-      <div className="bg-[#202A2B] text-white p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-[#18181D] text-white p-4 sm:p-5 border-b border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#65D6B0] animate-ping" />
-            <span className="text-[10px] font-black uppercase tracking-wider text-[#65D6B0] bg-[#65D6B0]/20 px-2 py-0.5 rounded border border-[#65D6B0]/40">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="w-2.5 h-2.5 rounded-full bg-blue-500 animate-ping" />
+            <span className="text-[10px] font-black uppercase tracking-wider text-blue-300 bg-blue-950/60 px-2 py-0.5 rounded border border-blue-700/50">
               Live Mutual Tracking Active
             </span>
-            <span className="text-xs text-slate-300 font-mono">
+            <span className="text-xs text-zinc-400 font-mono tabular-nums">
               Req #{requestId}
             </span>
           </div>
@@ -217,20 +215,20 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
             <span>{userRole === 'passenger' ? `Tracking Worker: ${workerName}` : `Navigating to Passenger: ${passengerName}`}</span>
           </h3>
 
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-zinc-400">
             {stationName} ({stationCode}) · Platform 2 · Train {trainNumber} · Coach {coachNumber} ({seatNumber})
           </p>
         </div>
 
         {/* View Switcher & Action */}
         <div className="flex items-center gap-2">
-          <div className="flex bg-[#2F3D3F] p-1 rounded-xl border border-white/10 text-xs font-bold">
+          <div className="flex bg-[#111114] p-1 rounded-xl border border-zinc-800 text-xs font-bold">
             <button
               onClick={() => setMapType('platform-radar')}
               className={`px-3 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
                 mapType === 'platform-radar'
-                  ? 'bg-[#65D6B0] text-[#202A2B] font-black'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-blue-600 text-white font-black'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               <Compass className="w-3.5 h-3.5" />
@@ -241,8 +239,8 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
               onClick={() => setMapType('google-map')}
               className={`px-3 py-1 rounded-lg transition cursor-pointer flex items-center gap-1.5 ${
                 mapType === 'google-map'
-                  ? 'bg-[#65D6B0] text-[#202A2B] font-black'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-blue-600 text-white font-black'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
@@ -255,29 +253,29 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             title="Open turn-by-turn route in Google Maps app"
-            className="p-2 bg-[#2F3D3F] hover:bg-[#3E5052] text-white rounded-xl border border-white/10 transition cursor-pointer flex items-center gap-1 text-xs font-bold"
+            className="p-2 bg-[#111114] hover:bg-zinc-800 hover:border-blue-500/60 text-white rounded-xl border border-zinc-700 transition cursor-pointer flex items-center gap-1 text-xs font-bold"
           >
-            <Navigation className="w-3.5 h-3.5 text-[#65D6B0]" />
+            <Navigation className="w-3.5 h-3.5 text-blue-400" />
             <span className="hidden sm:inline">Directions</span>
-            <ExternalLink className="w-3 h-3 text-slate-400" />
+            <ExternalLink className="w-3 h-3 text-zinc-400" />
           </a>
         </div>
       </div>
 
       {/* Metrics Banner */}
-      <div className="bg-[#DDF8EF]/50 border-b border-[#DDE4E6] p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="bg-[#141418] border-b border-zinc-800 p-3 sm:px-5 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-1.5 font-bold text-[#1E6B52]">
-            <Radio className="w-4 h-4 text-[#3EA684] animate-pulse" />
-            <span>Mutual Distance: <strong className="text-sm font-black text-[#202A2B]">{distanceMeters} meters</strong></span>
+          <div className="flex items-center gap-1.5 font-bold text-zinc-200">
+            <Radio className="w-4 h-4 text-blue-400 animate-pulse" />
+            <span>Mutual Distance: <strong className="text-sm font-black text-white tabular-nums">{distanceMeters} meters</strong></span>
           </div>
 
-          <div className="flex items-center gap-1.5 text-[#526365]">
-            <Clock className="w-3.5 h-3.5 text-[#007D99]" />
-            <span>Walking ETA: <strong className="text-[#007D99] font-bold">~{etaMinutes} min{etaMinutes > 1 ? 's' : ''}</strong></span>
+          <div className="flex items-center gap-1.5 text-zinc-300">
+            <Clock className="w-3.5 h-3.5 text-blue-400" />
+            <span>Walking ETA: <strong className="text-blue-400 font-bold tabular-nums">~{etaMinutes} min{etaMinutes > 1 ? 's' : ''}</strong></span>
           </div>
 
-          <div className="hidden md:flex items-center gap-1.5 text-[#7E9092] text-[11px]">
+          <div className="hidden md:flex items-center gap-1.5 text-zinc-500 text-[11px] tabular-nums">
             <span>Synced: {lastSyncText}</span>
           </div>
         </div>
@@ -286,9 +284,9 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
         <button
           onClick={handlePingGPS}
           disabled={isUpdatingLocation}
-          className="px-3 py-1.5 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+          className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
         >
-          <LocateFixed className={`w-3.5 h-3.5 text-[#65D6B0] ${isUpdatingLocation ? 'animate-spin' : ''}`} />
+          <LocateFixed className={`w-3.5 h-3.5 text-white ${isUpdatingLocation ? 'animate-spin' : ''}`} />
           <span>{userRole === 'worker' ? 'Update My Walking Position' : 'Update My Berth Location'}</span>
         </button>
       </div>
@@ -296,48 +294,48 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
       {/* Map Content Area */}
       <div className="relative">
         {mapType === 'platform-radar' ? (
-          <div className="p-4 sm:p-6 bg-[#F8FAFB] space-y-4">
+          <div className="p-4 sm:p-6 bg-[#0B0B0E] space-y-4">
             
             {/* Visual Railway Coach & Platform Radar View */}
-            <div className="relative bg-white border border-[#DDE4E6] rounded-2xl p-5 shadow-inner overflow-hidden min-h-[300px] flex flex-col justify-between">
+            <div className="relative bg-[#111114] border border-zinc-800 rounded-2xl p-5 shadow-inner overflow-hidden min-h-[300px] flex flex-col justify-between">
               
               {/* Background Railway Track Lines */}
-              <div className="absolute inset-0 opacity-15 pointer-events-none flex flex-col justify-around py-4">
-                <div className="border-b-2 border-dashed border-[#526365] w-full" />
-                <div className="border-b-4 border-[#202A2B] w-full" />
-                <div className="border-b-2 border-dashed border-[#526365] w-full" />
+              <div className="absolute inset-0 opacity-20 pointer-events-none flex flex-col justify-around py-4">
+                <div className="border-b-2 border-dashed border-zinc-600 w-full" />
+                <div className="border-b-4 border-zinc-700 w-full" />
+                <div className="border-b-2 border-dashed border-zinc-600 w-full" />
               </div>
 
               {/* Top Radar Legend */}
-              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#DDE4E6] text-xs">
-                <div className="flex items-center gap-4">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-zinc-800 text-xs">
+                <div className="flex flex-wrap items-center gap-4">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-[#B94A3A] ring-2 ring-[#B94A3A]/30" />
-                    <span className="font-bold text-[#202A2B]">Passenger: Coach {coachNumber} ({seatNumber})</span>
+                    <span className="w-3 h-3 rounded-full bg-red-500 ring-2 ring-red-500/30" />
+                    <span className="font-bold text-white">Passenger: Coach {coachNumber} ({seatNumber})</span>
                   </div>
 
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-full bg-[#007D99] ring-2 ring-[#007D99]/30 animate-pulse" />
-                    <span className="font-bold text-[#007D99]">Worker: {workerName} ({workerSkill})</span>
+                    <span className="w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-emerald-400/30 animate-pulse" />
+                    <span className="font-bold text-emerald-400">Worker: {workerName} ({workerSkill})</span>
                   </div>
                 </div>
 
-                <div className="text-[11px] font-mono text-[#526365] bg-[#F0F4F6] px-2 py-0.5 rounded border border-[#DDE4E6]">
+                <div className="text-[11px] font-mono text-zinc-300 bg-[#18181D] px-2 py-0.5 rounded border border-zinc-700">
                   Platform 2 · Long-Distance Track
                 </div>
               </div>
 
               {/* Train Carriage Representation */}
               <div className="relative z-10 my-4 space-y-2">
-                <div className="text-[11px] font-bold text-[#526365] flex items-center justify-between">
-                  <span className="flex items-center gap-1 text-[#202A2B]">
-                    <Train className="w-3.5 h-3.5 text-[#B94A3A]" />
+                <div className="text-[11px] font-bold text-zinc-400 flex items-center justify-between">
+                  <span className="flex items-center gap-1 text-white">
+                    <Train className="w-3.5 h-3.5 text-red-500" />
                     <span>Train {trainNumber} ({stationCode} Halt)</span>
                   </span>
                   <span>Engine ◄──</span>
                 </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto py-2 px-1">
+                <div className="flex items-center gap-1.5 overflow-x-auto py-3 px-1">
                   {['ENG', 'H1', 'A1', 'A2', 'B1', 'B2', 'B3', 'B4', 'S1', 'S2'].map((c) => {
                     const isTargetCoach = c === coachNumber || (coachNumber && coachNumber.includes(c));
                     return (
@@ -345,13 +343,13 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
                         key={c}
                         className={`relative px-3 py-2.5 rounded-xl text-center font-mono text-xs shrink-0 font-black transition-all ${
                           isTargetCoach
-                            ? 'bg-[#B94A3A] text-white shadow-md ring-4 ring-[#B94A3A]/20 scale-105'
-                            : 'bg-white text-[#526365] border border-[#DDE4E6]'
+                            ? 'bg-red-600 text-white shadow-md ring-4 ring-red-600/30 scale-105'
+                            : 'bg-[#18181D] text-zinc-400 border border-zinc-800'
                         }`}
                       >
                         {c}
                         {isTargetCoach && (
-                          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#202A2B] text-[#65D6B0] text-[9px] px-1.5 py-0.2 rounded-full font-sans font-bold whitespace-nowrap shadow-xs">
+                          <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#070709] text-red-300 border border-red-700/60 text-[9px] px-1.5 py-0.5 rounded-full font-sans font-bold whitespace-nowrap shadow-xs">
                             🎯 Passenger
                           </div>
                         )}
@@ -362,41 +360,41 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
               </div>
 
               {/* Platform Concourse Walk Path */}
-              <div className="relative z-10 bg-[#F0F4F6] rounded-xl p-3 border border-[#DDE4E6] space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-[#202A2B]">Platform 2 Walkway Concourse:</span>
-                  <span className="text-[#007D99] font-bold text-[11px]">
+              <div className="relative z-10 bg-[#18181D] rounded-xl p-3 border border-zinc-800 space-y-2">
+                <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
+                  <span className="font-bold text-white">Platform 2 Walkway Concourse:</span>
+                  <span className="text-blue-400 font-bold text-[11px]">
                     Status: {workerStatusText}
                   </span>
                 </div>
 
                 {/* Progress Line */}
-                <div className="relative w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+                <div className="relative w-full h-3 bg-zinc-800 rounded-full overflow-hidden">
                   <div 
-                    className="h-full bg-gradient-to-r from-[#007D99] to-[#65D6B0] transition-all duration-700 rounded-full"
+                    className="h-full bg-gradient-to-r from-blue-600 via-blue-500 to-red-500 transition-all duration-700 rounded-full"
                     style={{ width: `${Math.min(100, Math.max(15, 100 - (distanceMeters / 150) * 100))}%` }}
                   />
                 </div>
 
-                <div className="flex justify-between text-[11px] text-[#526365]">
+                <div className="flex justify-between text-[11px] text-zinc-400 gap-2">
                   <span>Worker Platform Entry (FOB Stairs)</span>
-                  <span className="font-bold text-[#1E6B52]">{distanceMeters}m to Passenger Door</span>
+                  <span className="font-bold text-emerald-400 tabular-nums">{distanceMeters}m to Passenger Door</span>
                   <span>Coach {coachNumber} Doorway</span>
                 </div>
               </div>
 
               {/* Bottom Live Summary */}
-              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-[#DDE4E6] text-xs">
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-zinc-800 text-xs">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#3EA684]" />
-                  <span className="text-[#526365]">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span className="text-zinc-300">
                     {userRole === 'passenger'
                       ? `Worker ${workerName} is wearing an official Indian Railways service badge.`
                       : `Passenger ${passengerName} is seated at Berth ${seatNumber} in Coach ${coachNumber}.`}
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2 text-[11px] text-[#7E9092]">
+                <div className="flex items-center gap-2 text-[11px] text-zinc-500 font-mono tabular-nums">
                   <span>GPS: {passengerLat.toFixed(4)}, {passengerLng.toFixed(4)}</span>
                 </div>
               </div>
@@ -404,7 +402,7 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
           </div>
         ) : (
           /* Real Google Maps Embedded iFrame */
-          <div className="relative w-full h-[360px] bg-slate-100">
+          <div className="relative w-full h-[360px] bg-[#0B0B0E]">
             <iframe
               title="Google Maps Mutual Tracking"
               width="100%"
@@ -414,17 +412,17 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
               allowFullScreen
               referrerPolicy="no-referrer-when-downgrade"
               src={googleMapsEmbedUrl}
-              className="w-full h-full"
+              className="w-full h-full contrast-110"
             />
             
-            {/* Overlay pill with distance */}
-            <div className="absolute top-3 left-3 bg-[#202A2B]/90 backdrop-blur-xs text-white p-2.5 rounded-xl border border-white/20 text-xs shadow-md space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-[#65D6B0]">
+            {/* Overlay badge with distance */}
+            <div className="absolute top-3 left-3 bg-[#09090B]/90 backdrop-blur-xs text-white p-2.5 rounded-xl border border-blue-700/50 text-xs shadow-md space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-blue-400">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>Station: {stationName} ({stationCode})</span>
               </div>
-              <div className="text-[11px] text-slate-300">
-                Mutual Distance: <strong>{distanceMeters} meters</strong> · ETA: <strong>~{etaMinutes} min</strong>
+              <div className="text-[11px] text-zinc-300 tabular-nums">
+                Mutual Distance: <strong className="text-white">{distanceMeters} meters</strong> · ETA: <strong className="text-white">~{etaMinutes} min</strong>
               </div>
             </div>
 
@@ -433,11 +431,11 @@ export const MutualGoogleMap: React.FC<MutualGoogleMapProps> = ({
                 href={googleMapsDirectionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 bg-[#007D99] hover:bg-[#007D99]/90 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black shadow-md flex items-center gap-1.5"
               >
                 <Navigation className="w-3.5 h-3.5" />
                 <span>Open in Google Maps App</span>
-                <ExternalLink className="w-3 h-3 text-white/70" />
+                <ExternalLink className="w-3 h-3 text-white/80" />
               </a>
             </div>
           </div>

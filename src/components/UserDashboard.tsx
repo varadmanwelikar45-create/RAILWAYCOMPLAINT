@@ -5,29 +5,20 @@ import { MutualGoogleMap } from './MutualGoogleMap';
 import { AIVoiceAssistantModal } from './AIVoiceAssistantModal';
 import { 
   CheckCircle2, 
-  MapPin, 
   Phone, 
   Star, 
   X, 
   PlusCircle, 
   ArrowLeft, 
-  Compass, 
   Clock, 
   Briefcase, 
-  Train, 
   ShieldCheck, 
   Sparkles, 
-  AlertTriangle, 
   Camera, 
   ShieldAlert, 
-  Eye, 
-  ChevronRight,
-  LocateFixed,
   FileCheck,
   Mic,
-  Radio,
-  Navigation,
-  Bot
+  Navigation
 } from 'lucide-react';
 
 interface UserDashboardProps {
@@ -72,14 +63,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   onSelectWorkerForBooking,
   onNavigate,
   onRefreshData,
-  onRefreshWorkers,
   onBack,
 }) => {
-  // Voice Modal State
   const [isVoiceModalOpen, setIsVoiceModalOpen] = useState(false);
   const [expandedMapId, setExpandedMapId] = useState<string | null>(null);
 
-  // Filter bookings belonging strictly to current passenger
   const userBookings = (workerRequests || []).filter((r) => {
     if (!r) return false;
     const matchesId = currentUser?.id && r.passengerId === currentUser.id;
@@ -90,7 +78,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     return matchesId || matchesEmail;
   });
 
-  // Filter complaints belonging to current passenger
   const userComplaints = (complaints || []).filter((c) => {
     if (!c) return false;
     const matchesId = currentUser?.id && c.userId === currentUser.id;
@@ -101,7 +88,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     return matchesId || matchesEmail;
   });
 
-  // Active items
   const activeBookings = userBookings.filter((r) =>
     ['Requested', 'Awaiting Worker Confirmation', 'Finding Worker', 'Worker Assigned', 'On the Way', 'Arrived at Station', 'Service In Progress'].includes(r.status)
   );
@@ -117,14 +103,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     resolvedAt?: string;
   } | null>(null);
 
-  // Feedback Modal State
   const [feedbackModalReq, setFeedbackModalReq] = useState<WorkerServiceRequest | null>(null);
   const [feedbackRating, setFeedbackRating] = useState<number>(5);
   const [feedbackComment, setFeedbackComment] = useState<string>('');
   const [feedbackTags, setFeedbackTags] = useState<string[]>(['⚡ Rapid Arrival', '📸 Verified Photo Proof']);
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
 
-  // Periodic refresh
   useEffect(() => {
     const interval = setInterval(() => {
       onRefreshData?.();
@@ -132,7 +116,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     return () => clearInterval(interval);
   }, [onRefreshData]);
 
-  // Helper for CAG SLA Countdown
   const calculateSlaStatus = (item: Complaint | WorkerServiceRequest) => {
     const createdTime = new Date((item.createdAt || '').replace(' ', 'T')).getTime();
     if (isNaN(createdTime)) {
@@ -171,30 +154,30 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
       
       {/* Top Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-3xl border border-[#DDE4E6] shadow-xs">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#111114] p-6 rounded-3xl border border-zinc-800">
         <div className="space-y-1.5">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             {onBack && (
               <button
                 onClick={onBack}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#DDE4E6] text-xs font-bold text-[#202A2B] hover:bg-[#F0F4F6] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-800 bg-[#18181D] text-xs font-bold text-zinc-200 hover:text-white hover:border-blue-500/60 transition cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5 text-[#B94A3A]" />
+                <ArrowLeft className="w-3.5 h-3.5 text-blue-400" />
                 <span>Back</span>
               </button>
             )}
-            <span className="text-[10px] font-black text-[#007D99] bg-[#D7F7FC] px-2.5 py-0.5 rounded-full border border-[#00B8D9]/40 uppercase tracking-wider">
+            <span className="text-[10px] font-black text-red-400 uppercase tracking-wider">
               PASSENGER PORTAL
             </span>
-            <span className="text-xs text-[#526365]">
-              {currentUser.fullName} · {currentUser.mobile}
+            <span className="text-xs text-zinc-400">
+              · {currentUser.fullName} · {currentUser.mobile}
             </span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#202A2B] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Railway Grievance &amp; Station Assistance
           </h1>
-          <p className="text-xs text-[#526365]">
+          <p className="text-xs text-zinc-400">
             Track verified on-ground technician resolution, inspect before-and-after photo proof, and coordinate during platform halts.
           </p>
         </div>
@@ -203,41 +186,41 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
           <button
             onClick={() => setIsVoiceModalOpen(true)}
-            className="flex-1 md:flex-none px-4 py-2.5 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white text-xs font-black rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer border border-[#65D6B0]/40"
+            className="flex-1 md:flex-none px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Mic className="w-4 h-4 text-[#65D6B0] animate-pulse" />
-            <span>🎙️ Speak to AI Sahayak</span>
+            <Mic className="w-4 h-4" />
+            <span>Speak to AI Sahayak</span>
           </button>
 
           <button
             onClick={() => onNavigate('register-complaint')}
-            className="flex-1 md:flex-none px-4 py-2.5 bg-[#65D6B0] hover:bg-[#3EA684] text-[#202A2B] text-xs font-black rounded-xl shadow-xs transition flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 md:flex-none px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
           >
-            <Sparkles className="w-4 h-4 text-[#202A2B]" />
+            <Sparkles className="w-4 h-4" />
             <span>AI Voice &amp; Photo Grievance</span>
           </button>
 
           <button
             onClick={() => onNavigate('book-worker')}
-            className="flex-1 md:flex-none px-4 py-2.5 bg-[#F0F4F6] hover:bg-slate-200 text-[#202A2B] text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer border border-[#DDE4E6]"
+            className="flex-1 md:flex-none px-4 py-2.5 bg-[#18181D] hover:bg-blue-950/40 text-zinc-100 text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer border border-zinc-800 hover:border-blue-500/60"
           >
-            <PlusCircle className="w-4 h-4 text-[#007D99]" />
+            <PlusCircle className="w-4 h-4 text-blue-400" />
             <span>Book Station Sahayak</span>
           </button>
         </div>
       </div>
 
       {/* Primary Navigation Tabs */}
-      <div className="flex items-center gap-2 border-b border-[#DDE4E6] pb-2 text-xs font-bold">
+      <div className="flex flex-wrap items-center gap-2 border-b border-zinc-800 pb-2 text-xs font-bold">
         <button
           onClick={() => setActiveTab('tracker')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition cursor-pointer tabular-nums ${
             activeTab === 'tracker'
-              ? 'bg-[#202A2B] text-white shadow-xs'
-              : 'text-[#526365] hover:bg-[#F0F4F6] hover:text-[#202A2B]'
+              ? 'bg-red-600 text-white'
+              : 'text-zinc-400 hover:bg-[#18181D] hover:text-zinc-100'
           }`}
         >
-          <Clock className="w-3.5 h-3.5 text-[#65D6B0]" />
+          <Clock className={`w-3.5 h-3.5 ${activeTab === 'tracker' ? 'text-white' : 'text-red-500'}`} />
           <span>Active Grievances &amp; Resolution ({activeComplaints.length + activeBookings.length})</span>
         </button>
 
@@ -245,39 +228,35 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           onClick={() => setActiveTab('marketplace')}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl transition cursor-pointer ${
             activeTab === 'marketplace'
-              ? 'bg-[#007D99] text-white shadow-xs'
-              : 'text-[#526365] hover:bg-[#F0F4F6] hover:text-[#202A2B]'
+              ? 'bg-blue-600 text-white'
+              : 'text-zinc-400 hover:bg-[#18181D] hover:text-zinc-100'
           }`}
         >
-          <Briefcase className="w-3.5 h-3.5 text-[#D7F7FC]" />
+          <Briefcase className={`w-3.5 h-3.5 ${activeTab === 'marketplace' ? 'text-white' : 'text-blue-400'}`} />
           <span>Book Sahayak / Station Services</span>
         </button>
 
         <button
           onClick={() => setActiveTab('history')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition cursor-pointer ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl transition cursor-pointer tabular-nums ${
             activeTab === 'history'
-              ? 'bg-[#202A2B] text-white shadow-xs'
-              : 'text-[#526365] hover:bg-[#F0F4F6] hover:text-[#202A2B]'
+              ? 'bg-blue-600 text-white'
+              : 'text-zinc-400 hover:bg-[#18181D] hover:text-zinc-100'
           }`}
         >
-          <FileCheck className="w-3.5 h-3.5 text-[#65D6B0]" />
+          <FileCheck className={`w-3.5 h-3.5 ${activeTab === 'history' ? 'text-white' : 'text-blue-400'}`} />
           <span>Resolved History &amp; Evidence ({userComplaints.filter(c => c.status === 'Resolved').length + userBookings.filter(b => b.status === 'Completed').length})</span>
         </button>
       </div>
 
-      {/* ========================================================================= */}
-      {/* TAB 1: ACTIVE GRIEVANCES & LIVE RESOLUTION TRACKER                        */}
-      {/* ========================================================================= */}
+      {/* TAB 1: ACTIVE GRIEVANCES & LIVE RESOLUTION TRACKER */}
       {activeTab === 'tracker' && (
         <div className="space-y-6">
-          
-          {/* Active Grievances List */}
           {activeComplaints.length === 0 && activeBookings.length === 0 ? (
-            <div className="bg-white rounded-3xl border border-[#DDE4E6] p-10 text-center space-y-3">
-              <CheckCircle2 className="w-10 h-10 text-[#3EA684] mx-auto" />
-              <h3 className="text-base font-bold text-[#202A2B]">No Pending Grievances</h3>
-              <p className="text-xs text-[#526365] max-w-md mx-auto">
+            <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-10 text-center space-y-3">
+              <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
+              <h3 className="text-base font-bold text-white">No Pending Grievances</h3>
+              <p className="text-xs text-zinc-400 max-w-md mx-auto">
                 You have no active unresolved grievances or pending bookings. Use "AI Voice &amp; Photo Grievance" or "Book Station Sahayak" if you require assistance during your journey.
               </p>
             </div>
@@ -292,35 +271,37 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 return (
                   <div
                     key={c.complaintId}
-                    className="bg-white rounded-2xl border border-[#DDE4E6] p-5 shadow-xs space-y-4 hover:border-[#65D6B0] transition"
+                    className="bg-[#111114] rounded-2xl border border-zinc-800 p-5 space-y-4 hover:border-red-600/60 transition"
                   >
                     {/* Header Row */}
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DDE4E6]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#B94A3A]">
+                        <span className="font-mono text-xs font-bold text-red-400 tabular-nums">
                           #{c.complaintId}
                         </span>
                         {c.railMadadRef && (
-                          <span className="font-mono text-[10px] font-black bg-[#F0F4F6] text-[#202A2B] px-2 py-0.5 rounded border border-[#DDE4E6]" title="Linked RailMadad Grievance ID">
+                          <span className="font-mono text-[10px] font-black bg-blue-950/60 text-blue-300 px-2 py-0.5 rounded border border-blue-700/50" title="Linked RailMadad Grievance ID">
                             RailMadad: {c.railMadadRef}
                           </span>
                         )}
                         <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
-                          isEmergency ? 'bg-[#FBE0E6] text-[#92182D] border border-[#D72645]/40 animate-pulse' :
-                          c.priority === 'High' ? 'bg-orange-100 text-orange-900 border border-orange-200' :
-                          'bg-[#D7F7FC] text-[#007D99] border border-[#00B8D9]/40'
+                          isEmergency
+                            ? 'bg-red-950/70 text-red-300 border border-red-700/70'
+                            : c.priority === 'High'
+                            ? 'bg-amber-950/60 text-amber-300 border border-amber-700/60'
+                            : 'bg-blue-950/60 text-blue-300 border border-blue-700/50'
                         }`}>
                           Priority: {c.priority || c.severity || 'Medium'}
                         </span>
                       </div>
 
                       {/* CAG 2-Hour SLA Timer */}
-                      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold ${
+                      <div className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold tabular-nums ${
                         sla.isBreached
-                          ? 'bg-[#FBE0E6] text-[#92182D] border border-[#D72645]/40'
+                          ? 'bg-red-950/60 text-red-300 border border-red-700/60'
                           : sla.minsRemaining <= 30
-                          ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                          : 'bg-[#DDF8EF] text-[#1E6B52] border border-[#65D6B0]/40'
+                          ? 'bg-amber-950/60 text-amber-300 border border-amber-700/60'
+                          : 'bg-emerald-950/50 text-emerald-300 border border-emerald-800/60'
                       }`}>
                         <Clock className="w-3.5 h-3.5" />
                         <span>{sla.text}</span>
@@ -329,8 +310,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                     {/* Safety Alert for Emergency Cases */}
                     {isEmergency && (
-                      <div className="p-3 bg-[#FBE0E6] border border-[#D72645]/40 rounded-xl text-xs text-[#92182D] flex items-center gap-2 font-medium">
-                        <ShieldAlert className="w-4 h-4 text-[#D72645] shrink-0" />
+                      <div className="p-3 bg-red-950/50 border border-red-700/60 rounded-xl text-xs text-red-200 flex items-center gap-2 font-medium">
+                        <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
                         <span>
                           <strong>RPF Emergency Escalation Active:</strong> This priority grievance has been forwarded directly to the Railway Protection Force (Helpline 139) &amp; Station Superintendent for immediate intervention.
                         </span>
@@ -340,39 +321,39 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     {/* Problem Description & Train Location */}
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
                       <div className="md:col-span-8 space-y-1.5">
-                        <h4 className="text-sm font-black text-[#202A2B]">{c.subject}</h4>
-                        <p className="text-[#526365] leading-relaxed">{c.description}</p>
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7E9092] pt-1">
-                          <span>Train: <strong className="text-[#202A2B]">{c.trainNumber}</strong></span>
+                        <h4 className="text-sm font-black text-white">{c.subject}</h4>
+                        <p className="text-zinc-400 leading-relaxed">{c.description}</p>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400 pt-1">
+                          <span>Train: <strong className="text-zinc-100">{c.trainNumber}</strong></span>
                           <span>·</span>
-                          <span>Category: <strong className="text-[#202A2B]">{c.category}</strong></span>
+                          <span>Category: <strong className="text-zinc-100">{c.category}</strong></span>
                           {c.location && (
                             <>
                               <span>·</span>
-                              <span>Coach/Berth: <strong className="text-[#202A2B]">{c.location}</strong></span>
+                              <span>Coach/Berth: <strong className="text-zinc-100">{c.location}</strong></span>
                             </>
                           )}
                         </div>
                       </div>
 
                       {/* Specialist Assignment Status */}
-                      <div className="md:col-span-4 bg-[#F8FAFB] p-3.5 rounded-xl border border-[#DDE4E6] flex flex-col justify-between space-y-2.5">
+                      <div className="md:col-span-4 bg-[#18181D] p-3.5 rounded-xl border border-zinc-800 flex flex-col justify-between space-y-2.5">
                         <div>
-                          <span className="text-[10px] text-[#526365] font-bold block uppercase tracking-wider">
+                          <span className="text-[10px] text-zinc-400 font-bold block uppercase tracking-wider">
                             On-Ground Specialist
                           </span>
                           {c.assignedWorkerName ? (
                             <div className="mt-1 space-y-1">
-                              <span className="text-xs font-black text-[#202A2B] block">
+                              <span className="text-xs font-black text-white block">
                                 {c.assignedWorkerName}
                               </span>
-                              <span className="text-[11px] text-[#007D99] block font-semibold">
+                              <span className="text-[11px] text-blue-400 block font-semibold">
                                 {c.assignedWorkerSkill || 'Station Duty Technician'}
                               </span>
                               {c.assignedWorkerMobile && (
                                 <a
                                   href={`tel:${c.assignedWorkerMobile}`}
-                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1E6B52] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline"
                                 >
                                   <Phone className="w-3 h-3" />
                                   <span>Call: {c.assignedWorkerMobile}</span>
@@ -381,23 +362,23 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             </div>
                           ) : (
                             <div className="mt-1 space-y-1">
-                              <div className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">
-                                <Clock className="w-3 h-3 animate-spin" />
+                              <div className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-700/60">
+                                <Clock className="w-3 h-3" />
                                 <span>Awaiting Officer Dispatch</span>
                               </div>
-                              <p className="text-[11px] text-[#526365]">
+                              <p className="text-[11px] text-zinc-400">
                                 Control Room officer is verifying complaint &amp; selecting authorized specialist.
                               </p>
                             </div>
                           )}
                         </div>
 
-                        <div className="pt-2 border-t border-[#DDE4E6] flex items-center justify-between">
-                          <span className="text-[10px] text-[#526365]">Stage:</span>
+                        <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
+                          <span className="text-[10px] text-zinc-400">Stage:</span>
                           <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${
                             c.status === 'In Progress'
-                              ? 'bg-[#DDF8EF] text-[#1E6B52] border border-[#65D6B0]/40'
-                              : 'bg-amber-100 text-amber-900 border border-amber-300'
+                              ? 'bg-blue-950/60 text-blue-300 border border-blue-700/60'
+                              : 'bg-amber-950/60 text-amber-300 border border-amber-700/60'
                           }`}>
                             {c.status === 'Pending' ? 'Transmitted to Officer' : c.status}
                           </span>
@@ -407,16 +388,16 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                     {/* Google Maps Mutual Tracking View for Complaint */}
                     {c.assignedWorkerName && (
-                      <div className="pt-2 border-t border-[#DDE4E6]">
+                      <div className="pt-2 border-t border-zinc-800">
                         <button
                           onClick={() => setExpandedMapId(expandedMapId === c.complaintId ? null : c.complaintId)}
-                          className="w-full py-2 px-3 bg-[#007D99] hover:bg-[#007D99]/90 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                          className="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <Navigation className="w-3.5 h-3.5 text-[#65D6B0]" />
+                          <Navigation className="w-3.5 h-3.5" />
                           <span>
                             {expandedMapId === c.complaintId
                               ? 'Hide Live Google Map'
-                              : `🗺️ Live Google Maps: Track ${c.assignedWorkerName} Approaching Coach`}
+                              : `Live Google Maps: Track ${c.assignedWorkerName} Approaching Coach`}
                           </span>
                         </button>
 
@@ -449,23 +430,23 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 return (
                   <div
                     key={b.requestId}
-                    className="bg-white rounded-2xl border border-[#DDE4E6] p-5 shadow-xs space-y-4 hover:border-[#007D99] transition"
+                    className="bg-[#111114] rounded-2xl border border-zinc-800 p-5 space-y-4 hover:border-blue-500/60 transition"
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DDE4E6]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-zinc-800">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-bold text-[#007D99]">
+                        <span className="font-mono text-xs font-bold text-blue-400 tabular-nums">
                           #{b.requestId}
                         </span>
-                        <span className="font-bold text-xs text-[#202A2B]">
+                        <span className="font-bold text-xs text-white">
                           {b.serviceCategory}
                         </span>
                       </div>
 
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#D7F7FC] text-[#007D99] border border-[#00B8D9]/40">
+                        <span className="px-2.5 py-0.5 rounded text-[10px] font-bold bg-blue-950/60 text-blue-300 border border-blue-700/60">
                           Stage: {b.status}
                         </span>
-                        <span className="text-xs text-[#526365] font-mono">
+                        <span className="text-xs text-zinc-400 font-mono tabular-nums">
                           {sla.text}
                         </span>
                       </div>
@@ -473,28 +454,28 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
                       <div className="md:col-span-8 space-y-1.5">
-                        <p className="text-[#202A2B] leading-relaxed">"{b.description}"</p>
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#7E9092]">
-                          <span>Train: <strong className="text-[#202A2B]">{b.trainNumber}</strong></span>
+                        <p className="text-zinc-200 leading-relaxed">"{b.description}"</p>
+                        <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-400">
+                          <span>Train: <strong className="text-zinc-100">{b.trainNumber}</strong></span>
                           <span>·</span>
-                          <span>Coach: <strong className="text-[#202A2B]">{b.coachNumber || 'B3'}</strong> (Berth {b.seatNumber || '24'})</span>
+                          <span>Coach: <strong className="text-zinc-100">{b.coachNumber || 'B3'}</strong> (Berth {b.seatNumber || '24'})</span>
                           <span>·</span>
-                          <span>Halt Station: <strong className="text-[#202A2B]">{b.stationName}</strong></span>
+                          <span>Halt Station: <strong className="text-zinc-100">{b.stationName}</strong></span>
                         </div>
                       </div>
 
-                      <div className="md:col-span-4 bg-[#F8FAFB] p-3 rounded-xl border border-[#DDE4E6] flex flex-col justify-between space-y-2">
+                      <div className="md:col-span-4 bg-[#18181D] p-3 rounded-xl border border-zinc-800 flex flex-col justify-between space-y-2">
                         <div>
-                          <span className="text-[10px] text-[#526365] font-bold block uppercase tracking-wider">
+                          <span className="text-[10px] text-zinc-400 font-bold block uppercase tracking-wider">
                             Sahayak on Duty
                           </span>
-                          <span className="text-xs font-black text-[#202A2B] block mt-0.5">
+                          <span className="text-xs font-black text-white block mt-0.5">
                             {b.assignedWorkerName || 'Broadcasting to Station Hub'}
                           </span>
                           {b.assignedWorkerMobile && (
                             <a
                               href={`tel:${b.assignedWorkerMobile}`}
-                              className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1E6B52] hover:underline mt-1"
+                              className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 hover:underline mt-1"
                             >
                               <Phone className="w-3 h-3" />
                               <span>{b.assignedWorkerMobile}</span>
@@ -505,7 +486,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         {onCancelWorkerRequest && (
                           <button
                             onClick={() => onCancelWorkerRequest(b.requestId)}
-                            className="text-[11px] text-[#D72645] hover:underline self-start cursor-pointer font-semibold pt-1"
+                            className="text-[11px] text-red-400 hover:underline self-start cursor-pointer font-semibold pt-1"
                           >
                             Cancel Request
                           </button>
@@ -515,16 +496,16 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                     {/* Google Maps Mutual Tracking for Booking */}
                     {b.assignedWorkerName && (
-                      <div className="pt-2 border-t border-[#DDE4E6]">
+                      <div className="pt-2 border-t border-zinc-800">
                         <button
                           onClick={() => setExpandedMapId(expandedMapId === b.requestId ? null : b.requestId)}
-                          className="w-full py-2 px-3 bg-[#007D99] hover:bg-[#007D99]/90 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                          className="w-full py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
                         >
-                          <Navigation className="w-3.5 h-3.5 text-[#65D6B0]" />
+                          <Navigation className="w-3.5 h-3.5" />
                           <span>
                             {expandedMapId === b.requestId
                               ? 'Hide Live Google Map'
-                              : `🗺️ Live Google Maps: Track Sahayak ${b.assignedWorkerName} on Platform`}
+                              : `Live Google Maps: Track Sahayak ${b.assignedWorkerName} on Platform`}
                           </span>
                         </button>
 
@@ -555,20 +536,17 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
             </div>
           )}
-
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 2: FIND SAHAYAK / STATION SERVICES MARKETPLACE                        */}
-      {/* ========================================================================= */}
+      {/* TAB 2: FIND SAHAYAK / STATION SERVICES MARKETPLACE */}
       {activeTab === 'marketplace' && (
         <div className="space-y-4">
           <ServiceDiscoveryMarketplace
             workers={workers}
             onSelectWorkerForBooking={
               onSelectWorkerForBooking ||
-              ((worker, category) => {
+              (() => {
                 onNavigate('book-worker');
               })
             }
@@ -576,16 +554,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* TAB 3: RESOLVED HISTORY & BEFORE-AND-AFTER PHOTO PROOF                     */}
-      {/* ========================================================================= */}
+      {/* TAB 3: RESOLVED HISTORY & BEFORE-AND-AFTER PHOTO PROOF */}
       {activeTab === 'history' && (
         <div className="space-y-4">
-          <div className="bg-[#DDF8EF]/40 border border-[#65D6B0]/40 rounded-2xl p-4 flex items-center justify-between text-xs text-[#1E6B52]">
+          <div className="bg-[#18181D] border border-zinc-800 rounded-2xl p-4 flex items-center justify-between text-xs text-zinc-300">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-[#3EA684]" />
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               <span>
-                <strong>Audit Resolution Redressal:</strong> Every resolved task requires verified proof so passenger satisfaction is guaranteed (resolving CAG finding).
+                <strong className="text-white">Audit Resolution Redressal:</strong> Every resolved task requires verified proof so passenger satisfaction is guaranteed (resolving CAG finding).
               </span>
             </div>
           </div>
@@ -593,22 +569,21 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Resolved Complaints */}
             {userComplaints.filter(c => c.status === 'Resolved').map((c) => (
-              <div key={c.complaintId} className="bg-white rounded-2xl border border-[#DDE4E6] p-5 shadow-xs space-y-3">
-                <div className="flex items-center justify-between border-b border-[#DDE4E6] pb-2.5">
-                  <span className="font-mono text-xs font-bold text-[#1E6B52]">#{c.complaintId}</span>
-                  <span className="text-[10px] font-bold bg-[#DDF8EF] text-[#1E6B52] px-2 py-0.5 rounded">
+              <div key={c.complaintId} className="bg-[#111114] rounded-2xl border border-zinc-800 p-5 space-y-3">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                  <span className="font-mono text-xs font-bold text-red-400 tabular-nums">#{c.complaintId}</span>
+                  <span className="text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
                     Verified Resolved
                   </span>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-black text-[#202A2B]">{c.subject}</h4>
-                  <p className="text-[11px] text-[#526365] mt-0.5">{c.description}</p>
+                  <h4 className="text-xs font-black text-white">{c.subject}</h4>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">{c.description}</p>
                 </div>
 
-                {/* Photo Proof Action */}
-                <div className="pt-2 border-t border-[#DDE4E6] flex items-center justify-between">
-                  <span className="text-[11px] text-[#7E9092]">
+                <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
+                  <span className="text-[11px] text-zinc-400">
                     By: {c.assignedWorkerName || 'Station Technician'}
                   </span>
                   {(c.resolutionProofUrl || c.beforeProofUrl) && (
@@ -621,9 +596,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         workerName: c.assignedWorkerName || undefined,
                         resolvedAt: c.resolvedAt,
                       })}
-                      className="px-2.5 py-1 bg-[#202A2B] text-white text-[11px] font-bold rounded-lg flex items-center gap-1.5 cursor-pointer hover:bg-[#202A2B]/90 transition"
+                      className="px-2.5 py-1 bg-red-600 text-white text-[11px] font-bold rounded-lg flex items-center gap-1.5 cursor-pointer hover:bg-red-700 transition"
                     >
-                      <Camera className="w-3 h-3 text-[#65D6B0]" />
+                      <Camera className="w-3 h-3" />
                       <span>Inspect Photo Proof</span>
                     </button>
                   )}
@@ -633,29 +608,29 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
             {/* Completed Bookings */}
             {userBookings.filter(b => b.status === 'Completed').map((b) => (
-              <div key={b.requestId} className="bg-white rounded-2xl border border-[#DDE4E6] p-5 shadow-xs space-y-3">
-                <div className="flex items-center justify-between border-b border-[#DDE4E6] pb-2.5">
-                  <span className="font-mono text-xs font-bold text-[#1E6B52]">#{b.requestId}</span>
-                  <span className="text-[10px] font-bold bg-[#DDF8EF] text-[#1E6B52] px-2 py-0.5 rounded">
+              <div key={b.requestId} className="bg-[#111114] rounded-2xl border border-zinc-800 p-5 space-y-3">
+                <div className="flex items-center justify-between border-b border-zinc-800 pb-2.5">
+                  <span className="font-mono text-xs font-bold text-blue-400 tabular-nums">#{b.requestId}</span>
+                  <span className="text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-800/60 px-2 py-0.5 rounded">
                     Completed
                   </span>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-black text-[#202A2B]">{b.serviceCategory}</h4>
-                  <p className="text-[11px] text-[#526365] mt-0.5">"{b.description}"</p>
+                  <h4 className="text-xs font-black text-white">{b.serviceCategory}</h4>
+                  <p className="text-[11px] text-zinc-400 mt-0.5">"{b.description}"</p>
                 </div>
 
-                <div className="pt-2 border-t border-[#DDE4E6] flex items-center justify-between">
+                <div className="pt-2 border-t border-zinc-800 flex items-center justify-between">
                   {b.feedback ? (
-                    <div className="text-[11px] text-[#1E6B52] font-semibold flex items-center gap-1">
-                      <Star className="w-3.5 h-3.5 text-[#EAB308] fill-current" />
+                    <div className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+                      <Star className="w-3.5 h-3.5 text-amber-400 fill-current" />
                       <span>Rated {b.feedback.rating}/5</span>
                     </div>
                   ) : (
                     <button
                       onClick={() => setFeedbackModalReq(b)}
-                      className="px-2.5 py-1 bg-[#007D99] text-white text-[11px] font-bold rounded-lg cursor-pointer hover:bg-[#007D99]/90 transition"
+                      className="px-2.5 py-1 bg-blue-600 text-white text-[11px] font-bold rounded-lg cursor-pointer hover:bg-blue-700 transition"
                     >
                       Rate Specialist &rarr;
                     </button>
@@ -671,9 +646,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         workerName: b.assignedWorkerName || undefined,
                         resolvedAt: b.completedAt,
                       })}
-                      className="px-2.5 py-1 bg-[#202A2B] text-white text-[11px] font-bold rounded-lg flex items-center gap-1.5 cursor-pointer hover:bg-[#202A2B]/90 transition"
+                      className="px-2.5 py-1 bg-[#18181D] border border-zinc-700 text-zinc-100 text-[11px] font-bold rounded-lg flex items-center gap-1.5 cursor-pointer hover:border-blue-500 transition"
                     >
-                      <Camera className="w-3 h-3 text-[#65D6B0]" />
+                      <Camera className="w-3 h-3 text-blue-400" />
                       <span>View Proof</span>
                     </button>
                   )}
@@ -684,59 +659,56 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* MODAL: BEFORE-AND-AFTER PHOTO PROOF VIEWER                                */}
-      {/* ========================================================================= */}
+      {/* MODAL: BEFORE-AND-AFTER PHOTO PROOF VIEWER */}
       {photoProofModal && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 space-y-4 shadow-xl border border-[#DDE4E6] animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-[#DDE4E6]">
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-[#111114] rounded-3xl max-w-2xl w-full p-6 space-y-4 border border-zinc-800 animate-scaleUp">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
               <div className="flex items-center gap-2">
-                <Camera className="w-5 h-5 text-[#007D99]" />
-                <h3 className="text-base font-black text-[#202A2B]">Verified Photo Proof of Resolution</h3>
+                <Camera className="w-5 h-5 text-red-500" />
+                <h3 className="text-base font-black text-white">Verified Photo Proof of Resolution</h3>
               </div>
               <button
                 onClick={() => setPhotoProofModal(null)}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                className="text-zinc-400 hover:text-white cursor-pointer p-1"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="text-xs text-[#526365]">
-              Task: <strong className="text-[#202A2B]">{photoProofModal.title}</strong>
+            <div className="text-xs text-zinc-400">
+              Task: <strong className="text-white">{photoProofModal.title}</strong>
               {photoProofModal.workerName && (
-                <span> · Resolved by: <strong className="text-[#202A2B]">{photoProofModal.workerName}</strong></span>
+                <span> · Resolved by: <strong className="text-white">{photoProofModal.workerName}</strong></span>
               )}
             </div>
 
-            {/* Before vs After Photos */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold text-[#526365] block uppercase">Before Maintenance</span>
+                <span className="text-[11px] font-bold text-zinc-400 block uppercase">Before Maintenance</span>
                 {photoProofModal.before ? (
                   <img
                     src={photoProofModal.before}
                     alt="Before Maintenance"
-                    className="w-full h-48 object-cover rounded-2xl border border-[#DDE4E6] bg-slate-100"
+                    className="w-full h-48 object-cover rounded-2xl border border-zinc-800 bg-[#18181D]"
                   />
                 ) : (
-                  <div className="w-full h-48 rounded-2xl border border-dashed border-[#DDE4E6] flex items-center justify-center text-xs text-[#7E9092] bg-[#F8FAFB]">
+                  <div className="w-full h-48 rounded-2xl border border-dashed border-zinc-700 flex items-center justify-center text-xs text-zinc-500 bg-[#18181D]">
                     Initial passenger report image
                   </div>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold text-[#1E6B52] block uppercase">After Resolution (Sahayak Proof)</span>
+                <span className="text-[11px] font-bold text-emerald-400 block uppercase">After Resolution (Sahayak Proof)</span>
                 {photoProofModal.after ? (
                   <img
                     src={photoProofModal.after}
                     alt="After Resolution"
-                    className="w-full h-48 object-cover rounded-2xl border-2 border-[#65D6B0] bg-slate-100"
+                    className="w-full h-48 object-cover rounded-2xl border-2 border-emerald-600/70 bg-[#18181D]"
                   />
                 ) : (
-                  <div className="w-full h-48 rounded-2xl border border-dashed border-[#DDE4E6] flex items-center justify-center text-xs text-[#7E9092] bg-[#F8FAFB]">
+                  <div className="w-full h-48 rounded-2xl border border-dashed border-zinc-700 flex items-center justify-center text-xs text-zinc-500 bg-[#18181D]">
                     No after photo attached
                   </div>
                 )}
@@ -744,15 +716,15 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </div>
 
             {photoProofModal.notes && (
-              <div className="p-3 bg-[#F8FAFB] rounded-xl border border-[#DDE4E6] text-xs text-[#202A2B]">
-                <span className="font-bold text-[#526365] block mb-0.5">Technician Resolution Summary:</span>
+              <div className="p-3 bg-[#18181D] rounded-xl border border-zinc-800 text-xs text-zinc-200">
+                <span className="font-bold text-zinc-400 block mb-0.5">Technician Resolution Summary:</span>
                 "{photoProofModal.notes}"
               </div>
             )}
 
             <button
               onClick={() => setPhotoProofModal(null)}
-              className="w-full py-2.5 bg-[#202A2B] text-white text-xs font-bold rounded-xl cursor-pointer hover:bg-[#202A2B]/90 transition"
+              className="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl cursor-pointer transition"
             >
               Close Proof Viewer
             </button>
@@ -760,28 +732,25 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       )}
 
-      {/* ========================================================================= */}
-      {/* MODAL: PASSENGER RATING & REVIEW                                          */}
-      {/* ========================================================================= */}
+      {/* MODAL: PASSENGER RATING & REVIEW */}
       {feedbackModalReq && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-xl border border-[#DDE4E6] animate-scaleUp">
-            <div className="flex items-center justify-between pb-3 border-b border-[#DDE4E6]">
-              <h3 className="text-base font-black text-[#202A2B]">Rate Station Sahayak</h3>
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+          <div className="bg-[#111114] rounded-3xl max-w-md w-full p-6 space-y-4 border border-zinc-800 animate-scaleUp">
+            <div className="flex items-center justify-between pb-3 border-b border-zinc-800">
+              <h3 className="text-base font-black text-white">Rate Station Sahayak</h3>
               <button
                 onClick={() => setFeedbackModalReq(null)}
-                className="text-slate-400 hover:text-slate-700 cursor-pointer p-1"
+                className="text-zinc-400 hover:text-white cursor-pointer p-1"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="text-center py-2 space-y-1">
-              <span className="text-xs text-[#526365]">Specialist:</span>
-              <div className="text-sm font-black text-[#202A2B]">{feedbackModalReq.assignedWorkerName}</div>
-              <span className="text-[11px] text-[#007D99] block font-semibold">{feedbackModalReq.serviceCategory}</span>
+              <span className="text-xs text-zinc-400">Specialist:</span>
+              <div className="text-sm font-black text-white">{feedbackModalReq.assignedWorkerName}</div>
+              <span className="text-[11px] text-red-400 block font-semibold">{feedbackModalReq.serviceCategory}</span>
 
-              {/* Star Rating Selection */}
               <div className="flex items-center justify-center gap-2 pt-3">
                 {[1, 2, 3, 4, 5].map((star) => (
                   <button
@@ -793,8 +762,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     <Star
                       className={`w-7 h-7 ${
                         star <= feedbackRating
-                          ? 'text-[#EAB308] fill-current'
-                          : 'text-slate-200'
+                          ? 'text-amber-400 fill-current'
+                          : 'text-zinc-700'
                       }`}
                     />
                   </button>
@@ -802,9 +771,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               </div>
             </div>
 
-            {/* Quick Feedback Tags */}
             <div className="space-y-1.5">
-              <span className="text-xs font-bold text-[#526365]">Select Feedback Tags:</span>
+              <span className="text-xs font-bold text-zinc-400">Select Feedback Tags:</span>
               <div className="flex flex-wrap gap-1.5">
                 {QUICK_FEEDBACK_TAGS.map((tag) => {
                   const isSelected = feedbackTags.includes(tag);
@@ -819,8 +787,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       }}
                       className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                         isSelected
-                          ? 'bg-[#DDF8EF] border-[#65D6B0] text-[#1E6B52]'
-                          : 'bg-[#F8FAFB] border-[#DDE4E6] text-[#526365] hover:bg-slate-100'
+                          ? 'bg-red-950/60 border-red-600/70 text-red-300'
+                          : 'bg-[#18181D] border-zinc-800 text-zinc-400 hover:text-zinc-200'
                       }`}
                     >
                       {tag}
@@ -831,15 +799,16 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#526365] mb-1">
+              <label htmlFor="passenger-feedback-comment" className="block text-xs font-bold text-zinc-400 mb-1">
                 Comments (Optional)
               </label>
               <textarea
+                id="passenger-feedback-comment"
                 rows={2}
                 value={feedbackComment}
                 onChange={(e) => setFeedbackComment(e.target.value)}
                 placeholder="How was the resolution quality at your coach?"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#DDE4E6] focus:outline-none focus:ring-2 focus:ring-[#007D99] text-[#202A2B]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-700 bg-[#18181D] focus:outline-none focus:ring-2 focus:ring-red-600 text-zinc-100 placeholder:text-zinc-500"
               />
             </div>
 
@@ -847,7 +816,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setFeedbackModalReq(null)}
-                className="flex-1 py-2.5 border border-[#DDE4E6] text-[#526365] text-xs font-bold rounded-xl hover:bg-slate-50 transition cursor-pointer"
+                className="flex-1 py-2.5 border border-zinc-700 text-zinc-300 text-xs font-bold rounded-xl hover:bg-[#18181D] transition cursor-pointer"
               >
                 Cancel
               </button>
@@ -855,7 +824,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 type="button"
                 disabled={feedbackSubmitting}
                 onClick={handleSendFeedback}
-                className="flex-1 py-2.5 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white text-xs font-black rounded-xl transition cursor-pointer disabled:opacity-60"
+                className="flex-1 py-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl transition cursor-pointer disabled:opacity-60"
               >
                 {feedbackSubmitting ? 'Submitting...' : 'Submit Rating'}
               </button>

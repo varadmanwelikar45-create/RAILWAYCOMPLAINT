@@ -27,7 +27,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="bg-white/95 backdrop-blur-md border-b border-[#DDE4E6] sticky top-0 z-40 shadow-xs">
+    <header className="bg-[#09090B]/95 backdrop-blur-md border-b border-zinc-800/90 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-6">
           
@@ -36,10 +36,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {canGoBack && onBack && (
               <button
                 onClick={onBack}
-                className="p-1.5 -ml-1 rounded-xl text-[#202A2B] hover:bg-[#F0F4F6] transition cursor-pointer flex items-center gap-1.5 text-xs font-bold shrink-0 border border-[#DDE4E6] shadow-xs"
+                className="p-1.5 -ml-1 rounded-xl text-zinc-200 hover:text-white hover:bg-[#18181D] transition cursor-pointer flex items-center gap-1.5 text-xs font-bold shrink-0 border border-zinc-800 hover:border-blue-500/60"
                 title="Go Back to Previous Page"
               >
-                <ArrowLeft className="w-4 h-4 text-[#B94A3A]" />
+                <ArrowLeft className="w-4 h-4 text-blue-400" />
                 <span className="hidden sm:inline">Back</span>
               </button>
             )}
@@ -51,26 +51,23 @@ export const Navbar: React.FC<NavbarProps> = ({
               }}
               className="flex items-center gap-2.5 text-left group cursor-pointer focus:outline-none shrink-0"
             >
-              <div className="w-9 h-9 rounded-xl bg-[#202A2B] flex items-center justify-center text-[#65D6B0] shadow-xs border border-[#202A2B]">
-                <Train className="w-4 h-4 font-bold" />
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600/20 to-red-600/20 flex items-center justify-center text-blue-400 border border-blue-500/45 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <Train className="w-4 h-4" />
               </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-black text-xl tracking-tight text-[#202A2B] whitespace-nowrap">
-                  VYOMRATH
-                </span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#65D6B0] shrink-0"></span>
-              </div>
+              <span className="font-black text-xl tracking-tight text-white whitespace-nowrap">
+                <span className="text-blue-400">VYOM</span><span className="text-red-500">RATH</span>
+              </span>
             </button>
           </div>
 
           {/* Zone 2: Navigation Links */}
-          <nav className="hidden md:flex items-center gap-8 text-xs font-bold text-[#202A2B]">
+          <nav className="hidden md:flex items-center gap-8 text-xs font-bold text-zinc-300">
             <button
               onClick={() => onNavigate('landing')}
               className={`transition-colors whitespace-nowrap cursor-pointer pb-1 ${
                 currentView === 'landing'
-                  ? 'text-[#202A2B] border-b-2 border-[#65D6B0]'
-                  : 'text-[#526365] hover:text-[#202A2B]'
+                  ? 'text-white border-b-2 border-red-500'
+                  : 'text-zinc-400 hover:text-white'
               }`}
             >
               Home
@@ -81,8 +78,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onNavigate('admin-dashboard')}
                 className={`transition-colors whitespace-nowrap cursor-pointer pb-1 ${
                   currentView === 'admin-dashboard'
-                    ? 'text-[#202A2B] border-b-2 border-amber-500 font-black'
-                    : 'text-[#526365] hover:text-[#202A2B]'
+                    ? 'text-white border-b-2 border-red-500 font-black'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Officer Control Center
@@ -92,8 +89,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onNavigate('user-dashboard')}
                 className={`transition-colors whitespace-nowrap cursor-pointer pb-1 ${
                   currentView === 'user-dashboard'
-                    ? 'text-[#202A2B] border-b-2 border-[#65D6B0]'
-                    : 'text-[#526365] hover:text-[#202A2B]'
+                    ? 'text-white border-b-2 border-red-500'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 Passenger Dashboard
@@ -104,8 +101,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => onNavigate('portal-selection')}
               className={`transition-colors whitespace-nowrap cursor-pointer pb-1 ${
                 currentView === 'portal-selection'
-                  ? 'text-[#202A2B] border-b-2 border-[#B94A3A]'
-                  : 'text-[#526365] hover:text-[#202A2B]'
+                  ? 'text-white border-b-2 border-blue-500'
+                  : 'text-zinc-400 hover:text-blue-300'
               }`}
             >
               Portals
@@ -116,8 +113,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onClick={() => onNavigate('worker-dashboard')}
                 className={`transition-colors whitespace-nowrap cursor-pointer pb-1 ${
                   currentView === 'worker-dashboard'
-                    ? 'text-[#202A2B] border-b-2 border-[#00B8D9]'
-                    : 'text-[#526365] hover:text-[#007D99]'
+                    ? 'text-white border-b-2 border-blue-500'
+                    : 'text-zinc-400 hover:text-blue-300'
                 }`}
               >
                 Worker Station Duty
@@ -129,27 +126,27 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="flex items-center gap-3 shrink-0">
             {/* Worker Session Active */}
             {currentWorker && (
-              <div className="flex items-center gap-2 bg-[#D7F7FC] border border-[#00B8D9]/40 rounded-xl px-3 py-1.5 shadow-xs">
+              <div className="flex items-center gap-2 bg-[#141418] border border-blue-900/50 rounded-xl px-2.5 py-1.5">
                 <button
                   onClick={() => onNavigate('worker-dashboard')}
                   className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
                     currentView === 'worker-dashboard'
-                      ? 'bg-[#007D99] text-white font-extrabold shadow-xs'
-                      : 'text-[#007D99] hover:bg-white/50'
+                      ? 'bg-blue-600 text-white font-extrabold'
+                      : 'text-zinc-200 hover:bg-[#1E1E24]'
                   }`}
                 >
-                  <Briefcase className="w-3.5 h-3.5" />
+                  <Briefcase className={`w-3.5 h-3.5 ${currentView === 'worker-dashboard' ? 'text-white' : 'text-blue-400'}`} />
                   <span>{currentWorker.fullName.split(' ')[0]}</span>
                 </button>
-                <div className="text-right border-l border-[#00B8D9]/30 pl-2 hidden md:block">
-                  <div className="text-[10px] text-[#007D99] font-medium">
+                <div className="text-right border-l border-zinc-800 pl-2 hidden md:block">
+                  <div className="text-[10px] text-blue-300 font-medium font-mono">
                     {currentWorker.stationCode} · On Duty
                   </div>
                 </div>
                 {onWorkerLogout && (
                   <button
                     onClick={onWorkerLogout}
-                    className="p-1 text-[#526365] hover:text-[#D72645] hover:bg-[#FBE0E6] rounded-lg transition cursor-pointer"
+                    className="p-1 text-zinc-400 hover:text-red-400 hover:bg-red-950/50 rounded-lg transition cursor-pointer"
                     title="Worker Sign Out"
                   >
                     <LogOut className="w-3.5 h-3.5" />
@@ -160,24 +157,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Passenger / Admin Session Active */}
             {currentUser && (
-              <div className={`flex items-center gap-2 rounded-xl px-3 py-1.5 shadow-xs border ${
-                currentUser.isAdmin
-                  ? 'bg-yellow-50 border-amber-300'
-                  : 'bg-[#DDF8EF] border-[#65D6B0]/40'
-              }`}>
+              <div className="flex items-center gap-2 rounded-xl px-2.5 py-1.5 border bg-[#141418] border-zinc-800">
                 <button
                   onClick={() => onNavigate(currentUser.isAdmin ? 'admin-dashboard' : 'user-dashboard')}
                   className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg transition cursor-pointer whitespace-nowrap ${
-                    currentUser.isAdmin
-                      ? currentView === 'admin-dashboard'
-                        ? 'bg-amber-500 text-slate-950 font-black shadow-xs'
-                        : 'text-amber-900 hover:bg-white/50'
-                      : currentView === 'user-dashboard'
-                      ? 'bg-[#202A2B] text-white font-extrabold shadow-xs'
-                      : 'text-[#1E6B52] hover:bg-white/50'
+                    (currentUser.isAdmin && currentView === 'admin-dashboard') || (!currentUser.isAdmin && currentView === 'user-dashboard')
+                      ? 'bg-red-600 text-white font-black'
+                      : 'text-zinc-200 hover:bg-[#1E1E24]'
                   }`}
                 >
-                  <UserIcon className={`w-3.5 h-3.5 ${currentUser.isAdmin ? 'text-amber-800' : 'text-[#65D6B0]'}`} />
+                  <UserIcon className={`w-3.5 h-3.5 ${
+                    (currentUser.isAdmin && currentView === 'admin-dashboard') || (!currentUser.isAdmin && currentView === 'user-dashboard')
+                      ? 'text-white'
+                      : 'text-red-500'
+                  }`} />
                   <span className="font-bold max-w-[120px] truncate">
                     {currentUser.isAdmin ? 'Officer ' + currentUser.fullName.split(' ')[0] : currentUser.fullName}
                   </span>
@@ -185,7 +178,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                 <button
                   onClick={onLogout}
-                  className="p-1 text-[#526365] hover:text-[#D72645] hover:bg-[#FBE0E6] rounded-lg transition cursor-pointer"
+                  className="p-1 text-zinc-400 hover:text-red-400 hover:bg-red-950/50 rounded-lg transition cursor-pointer"
                   title="Sign Out"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -196,10 +189,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden p-2 text-[#202A2B] hover:bg-[#F0F4F6] border border-[#DDE4E6] rounded-xl transition cursor-pointer shadow-xs"
+              className="md:hidden p-2 text-zinc-200 hover:bg-[#18181D] border border-zinc-800 rounded-xl transition cursor-pointer"
               title="Toggle Menu"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-[#202A2B]" /> : <Menu className="w-5 h-5 text-[#202A2B]" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
 
@@ -207,16 +200,16 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Mobile Dropdown Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden py-4 border-t border-[#DDE4E6] bg-white space-y-2 text-xs font-bold text-[#202A2B]">
+          <div className="md:hidden py-4 border-t border-zinc-800 bg-[#09090B] space-y-1.5 text-xs font-bold text-zinc-200">
             {canGoBack && onBack && (
               <button
                 onClick={() => {
                   onBack();
                   setMobileMenuOpen(false);
                 }}
-                className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#F0F4F6] flex items-center gap-2 text-[#202A2B]"
+                className="w-full text-left py-2 px-3 rounded-lg hover:bg-[#18181D] flex items-center gap-2 text-zinc-200"
               >
-                <ArrowLeft className="w-4 h-4 text-[#B94A3A]" />
+                <ArrowLeft className="w-4 h-4 text-blue-400" />
                 <span>Go Back</span>
               </button>
             )}
@@ -225,7 +218,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onNavigate('landing');
                 setMobileMenuOpen(false);
               }}
-              className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#DDF8EF] text-[#1E6B52] font-black"
+              className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#18181D] text-white font-black"
             >
               Home
             </button>
@@ -235,10 +228,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onNavigate('admin-dashboard');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-yellow-100 text-amber-900 font-bold flex items-center justify-between"
+                className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#18181D] text-red-400 font-bold flex items-center justify-between"
               >
                 <span>Officer Control Center</span>
-                <span className="px-1.5 py-0.5 rounded bg-yellow-200 text-amber-900 text-[10px]">Admin</span>
+                <span className="px-1.5 py-0.5 rounded bg-blue-950/70 border border-blue-700/60 text-blue-300 text-[10px]">Admin</span>
               </button>
             )}
             {currentUser && !currentUser.isAdmin && (
@@ -247,7 +240,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onNavigate('user-dashboard');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#F0F4F6] text-[#202A2B]"
+                className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#18181D] text-zinc-200"
               >
                 Passenger Dashboard
               </button>
@@ -257,7 +250,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onNavigate('portal-selection');
                 setMobileMenuOpen(false);
               }}
-              className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#F0F4F6] text-[#202A2B]"
+              className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#18181D] text-blue-300"
             >
               Portals (Passenger / Worker / Officer)
             </button>
@@ -267,7 +260,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onNavigate('worker-dashboard');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#F0F4F6] text-[#202A2B]"
+                className="w-full text-left py-2.5 px-3 rounded-lg hover:bg-[#18181D] text-blue-300"
               >
                 Worker Station Duty
               </button>

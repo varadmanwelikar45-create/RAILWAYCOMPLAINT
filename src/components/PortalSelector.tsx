@@ -27,31 +27,31 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
         {onBack ? (
           <button
             onClick={onBack}
-            className="inline-flex items-center gap-2 text-xs font-bold text-[#202A2B] hover:text-[#B94A3A] bg-white px-3.5 py-2 rounded-xl border border-[#DDE4E6] shadow-xs transition cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs font-bold text-zinc-200 hover:text-white bg-[#111114] px-3.5 py-2 rounded-xl border border-zinc-800 hover:border-blue-500/60 transition cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 text-[#B94A3A]" />
+            <ArrowLeft className="w-4 h-4 text-blue-400" />
             <span>Back</span>
           </button>
         ) : <div />}
 
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#DDF8EF] text-[#1E6B52] text-xs font-bold uppercase tracking-wider border border-[#65D6B0]/40">
-          <ShieldCheck className="w-3.5 h-3.5 text-[#3EA684]" />
+        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-400">
+          <ShieldCheck className="w-3.5 h-3.5 text-blue-400" />
           <span>VYOM RATH SECURE ACCESS</span>
         </div>
       </div>
 
       {/* Main Authentication Container */}
-      <div className="bg-white rounded-3xl border border-[#DDE4E6] p-6 sm:p-10 shadow-sm space-y-8">
+      <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-6 sm:p-10 space-y-8">
         
         {/* Header */}
         <div className="text-center max-w-xl mx-auto space-y-2">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-[#202A2B] text-[#65D6B0] shadow-sm mb-2">
+          <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-600/20 to-red-600/20 border border-blue-500/45 text-blue-400 mb-2">
             <Train className="w-6 h-6" />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-[#202A2B] tracking-tight">
-            VYOM RATH
+          <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            <span className="text-blue-400">VYOM</span> <span className="text-red-500">RATH</span>
           </h1>
-          <p className="text-xs sm:text-sm text-[#526365] font-medium">
+          <p className="text-xs sm:text-sm text-zinc-400 font-medium">
             Please choose an action below to proceed.
           </p>
         </div>
@@ -60,22 +60,22 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-3xl mx-auto">
           
           {/* Action 1: Login as Passenger */}
-          <div className="rounded-2xl border-2 border-[#DDE4E6] hover:border-[#65D6B0] bg-[#F8FAFB] p-6 flex flex-col justify-between transition-all hover:shadow-md group">
+          <div className="rounded-2xl border border-zinc-800 hover:border-red-600/70 bg-[#18181D] p-6 flex flex-col justify-between transition-all group">
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#DDF8EF] text-[#1E6B52] flex items-center justify-center border border-[#65D6B0]/30 group-hover:scale-105 transition-transform">
-                <Users className="w-6 h-6 text-[#3EA684]" />
+              <div className="w-12 h-12 rounded-xl bg-red-950/60 text-red-400 flex items-center justify-center border border-red-800/50 group-hover:scale-105 transition-transform">
+                <Users className="w-6 h-6 text-red-400" />
               </div>
               <div>
-                <h2 className="text-lg font-black text-[#202A2B] group-hover:text-[#1E6B52] transition-colors">
+                <h2 className="text-lg font-black text-white group-hover:text-red-400 transition-colors">
                   Passenger Portal
                 </h2>
-                <p className="text-xs text-[#526365] mt-1 leading-relaxed">
+                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
                   Access your coach bookings, request station sahayaks, and track technician arrival.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#DDE4E6]">
+            <div className="mt-6 pt-4 border-t border-zinc-800">
               <button
                 onClick={() => {
                   if (currentUser && !currentUser.isAdmin) {
@@ -85,31 +85,31 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
                   }
                   onClose?.();
                 }}
-                className="w-full py-2.5 px-4 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="w-full py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{currentUser ? 'Open Dashboard' : 'Passenger Login'}</span>
-                <ArrowRight className="w-4 h-4 text-[#65D6B0]" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           {/* Action 2: Login as Worker */}
-          <div className="rounded-2xl border-2 border-[#DDE4E6] hover:border-[#00B8D9] bg-[#F8FAFB] p-6 flex flex-col justify-between transition-all hover:shadow-md group">
+          <div className="rounded-2xl border border-zinc-800 hover:border-blue-500/70 bg-[#18181D] p-6 flex flex-col justify-between transition-all group">
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#D7F7FC] text-[#007D99] flex items-center justify-center border border-[#00B8D9]/30 group-hover:scale-105 transition-transform">
-                <Briefcase className="w-6 h-6 text-[#007D99]" />
+              <div className="w-12 h-12 rounded-xl bg-blue-950/60 text-blue-400 flex items-center justify-center border border-blue-700/50 group-hover:scale-105 transition-transform">
+                <Briefcase className="w-6 h-6 text-blue-400" />
               </div>
               <div>
-                <h2 className="text-lg font-black text-[#202A2B] group-hover:text-[#007D99] transition-colors">
+                <h2 className="text-lg font-black text-white group-hover:text-blue-400 transition-colors">
                   Worker Portal
                 </h2>
-                <p className="text-xs text-[#526365] mt-1 leading-relaxed">
+                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
                   For registered railway electricians, plumbers, cleaners, and station attendants.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#DDE4E6]">
+            <div className="mt-6 pt-4 border-t border-zinc-800">
               <button
                 onClick={() => {
                   if (currentWorker) {
@@ -119,38 +119,38 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
                   }
                   onClose?.();
                 }}
-                className="w-full py-2.5 px-4 bg-[#007D99] hover:bg-[#007D99]/90 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{currentWorker ? 'Open Duty Hub' : 'Worker Login'}</span>
-                <ArrowRight className="w-4 h-4 text-[#D7F7FC]" />
+                <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           </div>
 
           {/* Action 3: Register */}
-          <div className="rounded-2xl border-2 border-[#DDE4E6] hover:border-[#B94A3A] bg-[#F8FAFB] p-6 flex flex-col justify-between transition-all hover:shadow-md group">
+          <div className="rounded-2xl border border-zinc-800 hover:border-blue-500/70 bg-[#18181D] p-6 flex flex-col justify-between transition-all group">
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#F3D8D2] text-[#7D2E27] flex items-center justify-center border border-[#B94A3A]/30 group-hover:scale-105 transition-transform">
-                <UserPlus className="w-6 h-6 text-[#B94A3A]" />
+              <div className="w-12 h-12 rounded-xl bg-blue-950/60 text-blue-400 flex items-center justify-center border border-blue-700/50 group-hover:scale-105 transition-transform">
+                <UserPlus className="w-6 h-6 text-blue-400" />
               </div>
               <div>
-                <h2 className="text-lg font-black text-[#202A2B] group-hover:text-[#B94A3A] transition-colors">
+                <h2 className="text-lg font-black text-white group-hover:text-blue-400 transition-colors">
                   Create Account
                 </h2>
-                <p className="text-xs text-[#526365] mt-1 leading-relaxed">
+                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
                   Register as a new passenger or apply as a railway gig service provider.
                 </p>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#DDE4E6]">
+            <div className="mt-6 pt-4 border-t border-zinc-800">
               {!showRegisterChoice ? (
                 <button
                   onClick={() => setShowRegisterChoice(true)}
-                  className="w-full py-2.5 px-4 bg-[#B94A3A] hover:bg-[#7D2E27] text-white text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                  className="w-full py-2.5 px-4 bg-[#111114] hover:bg-blue-600 text-white border border-zinc-700 hover:border-blue-600 text-xs font-bold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Register</span>
-                  <ArrowRight className="w-4 h-4 text-white" />
+                  <ArrowRight className="w-4 h-4 text-blue-400" />
                 </button>
               ) : (
                 <div className="space-y-2 animate-fadeIn">
@@ -159,20 +159,20 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
                       onNavigate('register');
                       onClose?.();
                     }}
-                    className="w-full py-2 px-3 bg-white hover:bg-[#DDF8EF] text-[#202A2B] hover:text-[#1E6B52] border border-[#DDE4E6] text-xs font-bold rounded-lg transition text-left flex items-center justify-between cursor-pointer"
+                    className="w-full py-2 px-3 bg-[#111114] hover:bg-red-950/40 text-zinc-100 border border-zinc-700 hover:border-red-700 text-xs font-bold rounded-lg transition text-left flex items-center justify-between cursor-pointer"
                   >
                     <span>As Passenger</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#3EA684]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-red-400" />
                   </button>
                   <button
                     onClick={() => {
                       onNavigate('worker-register');
                       onClose?.();
                     }}
-                    className="w-full py-2 px-3 bg-white hover:bg-[#D7F7FC] text-[#202A2B] hover:text-[#007D99] border border-[#DDE4E6] text-xs font-bold rounded-lg transition text-left flex items-center justify-between cursor-pointer"
+                    className="w-full py-2 px-3 bg-[#111114] hover:bg-blue-950/40 text-zinc-100 border border-zinc-700 hover:border-blue-600 text-xs font-bold rounded-lg transition text-left flex items-center justify-between cursor-pointer"
                   >
                     <span>As Worker</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#007D99]" />
+                    <ArrowRight className="w-3.5 h-3.5 text-blue-400" />
                   </button>
                 </div>
               )}
@@ -182,21 +182,21 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
         </div>
 
         {/* Officer Control Center Access Block */}
-        <div className="bg-[#FFFDF5] border border-amber-200/80 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="bg-[#18181D] border border-blue-900/40 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-yellow-100 border border-yellow-300 text-amber-900 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-amber-700" />
+            <div className="w-10 h-10 rounded-xl bg-blue-950/60 border border-blue-700/50 text-blue-400 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-blue-400" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider">
+                <h3 className="text-xs font-black text-white uppercase tracking-wider">
                   Government Railway Officer Portal
                 </h3>
-                <span className="px-2 py-0.5 rounded bg-yellow-100 text-amber-900 font-extrabold text-[10px] border border-yellow-300">
-                  SDRO / Admin
+                <span className="text-blue-400 font-extrabold text-[10px] uppercase">
+                  · SDRO / Admin
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 mt-0.5">
+              <p className="text-[11px] text-zinc-400 mt-0.5">
                 Senior Divisional Railway Officers: review gig worker registrations, verify credentials, and dispatch specialists to passenger grievances.
               </p>
             </div>
@@ -211,10 +211,10 @@ export const PortalSelector: React.FC<PortalSelectorProps> = ({
               }
               onClose?.();
             }}
-            className="w-full sm:w-auto px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-black text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0"
+            className="w-full sm:w-auto px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <span>{currentUser?.isAdmin ? 'Open Control Center' : 'Officer Login'}</span>
-            <ArrowRight className="w-4 h-4 text-slate-950" />
+            <ArrowRight className="w-4 h-4" />
           </button>
         </div>
 

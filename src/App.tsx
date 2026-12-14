@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { 
   User, 
   Complaint, 
@@ -155,6 +155,58 @@ const loadStoredComplaints = (): Complaint[] => {
   return INITIAL_COMPLAINTS.map((item, idx) => normalizeComplaint(item, idx));
 };
 
+const VALID_VIEWS: ViewMode[] = [
+  'landing',
+  'login',
+  'register',
+  'admin-login',
+  'user-dashboard',
+  'register-complaint',
+  'complaint-details',
+  'admin-dashboard',
+  'worker-login',
+  'worker-register',
+  'worker-dashboard',
+  'book-worker',
+  'portal-selection',
+];
+
+const AUTH_VIEWS: ViewMode[] = [
+  'login',
+  'register',
+  'admin-login',
+  'worker-login',
+  'worker-register',
+];
+
+const resolveInitialView = (savedUser: User | null, savedWorker: Worker | null): ViewMode => {
+  try {
+    const rawHash = window.location.hash.replace('#', '') as ViewMode;
+    if (VALID_VIEWS.includes(rawHash)) {
+      if ((rawHash === 'user-dashboard' || rawHash === 'book-worker' || rawHash === 'register-complaint') && !savedUser) {
+        return 'login';
+      }
+      if (rawHash === 'worker-dashboard' && !savedWorker) {
+        return 'worker-login';
+      }
+      if (rawHash === 'admin-dashboard' && !savedUser?.isAdmin) {
+        return 'admin-login';
+      }
+      if (rawHash !== 'complaint-details') {
+        return rawHash;
+      }
+    }
+  } catch (e) {}
+
+  if (savedUser) {
+    return savedUser.isAdmin ? 'admin-dashboard' : 'user-dashboard';
+  }
+  if (savedWorker) {
+    return 'worker-dashboard';
+  }
+  return 'landing';
+};
+
 export default function App() {
   const [users, setUsers] = useState<User[]>(loadStoredUsers);
   const [currentUser, setCurrentUser] = useState<User | null>(loadStoredCurrentUser);
@@ -164,83 +216,317 @@ export default function App() {
   const [registeredEmail, setRegisteredEmail] = useState<string>('');
   const [userPasswords, setUserPasswords] = useState<Record<string, string>>(loadStoredPasswords);
   const [complaints, setComplaints] = useState<Complaint[]>(loadStoredComplaints);
-  const [currentView, setCurrentView] = useState<ViewMode>(() => {
-    const savedUser = loadStoredCurrentUser();
-    if (savedUser) {
-      return savedUser.isAdmin ? 'admin-dashboard' : 'user-dashboard';
-    }
-    const savedWorker = loadStoredCurrentWorker();
-    if (savedWorker) {
-      return 'worker-dashboard';
-    }
-    return 'landing';
-  });
-  const [viewHistory, setViewHistory] = useState<ViewMode[]>([
-    loadStoredCurrentUser()
-      ? loadStoredCurrentUser()?.isAdmin ? 'admin-dashboard' : 'user-dashboard'
-      : loadStoredCurrentWorker()
-      ? 'worker-dashboard'
-      : 'landing',
-  ]);
+
+  const initialView = useMemo(
+    () => resolveInitialView(loadStoredCurrentUser(), loadStoredCurrentWorker()),
+    []
+  );
+  const [currentView, setCurrentView] = useState<ViewMode>(initialView);
+  const [viewHistory, setViewHistory] = useState<ViewMode[]>(() =>
+    initialView === 'landing' ? ['landing'] : ['landing', initialView]
+  );
   const [selectedComplaint, setSelectedComplaint] = useState<Complaint | null>(null);
   const [selectedWorkerForBooking, setSelectedWorkerForBooking] = useState<Worker | null>(null);
   const [selectedCategoryForBooking, setSelectedCategoryForBooking] = useState<WorkerSkillCategory | null>(null);
   const [adminNotifications, setAdminNotifications] = useState<AdminNotification[]>([]);
 
-  const navigateTo = (view: ViewMode, pushToHistory = true) => {
-    const targetView = view;
-    if (pushToHistory && targetView !== currentView) {
-      try {
-        window.history.pushState({ view: targetView }, '', `#${targetView}`);
-      } catch (e) {}
-      setViewHistory((prev) => [...prev, targetView]);
+  // Live refs so popstate and async callbacks never read stale state
+  const currentViewRef = useRef<ViewMode>(currentView);
+  const viewHistoryRef = useRef<ViewMode[]>(viewHistory);
+  const historyIdxRef = useRef<number>(0);
+  const stackFloorIdxRef = useRef<number>(0);
+  const currentUserRef = useRef<User | null>(currentUser);
+  const currentWorkerRef = useRef<Worker | null>(currentWorker);
+  const selectedComplaintRef = useRef<Complaint | null>(selectedComplaint);
+
+  currentViewRef.current = currentView;
+  currentUserRef.current = currentUser;
+  currentWorkerRef.current = currentWorker;
+  selectedComplaintRef.current = selectedComplaint;
+
+  const getLogicalParentView = useCallback((view: ViewMode): ViewMode => {
+    switch (view) {
+      case 'register-complaint':
+      case 'book-worker':
+        return currentUserRef.current ? 'user-dashboard' : 'landing';
+      case 'complaint-details':
+        if (currentUserRef.current?.isAdmin) return 'admin-dashboard';
+        if (currentUserRef.current) return 'user-dashboard';
+        return 'landing';
+      case 'login':
+      case 'register':
+      case 'worker-login':
+      case 'worker-register':
+      case 'admin-login':
+        return 'portal-selection';
+      case 'portal-selection':
+      case 'user-dashboard':
+      case 'worker-dashboard':
+      case 'admin-dashboard':
+      default:
+        return 'landing';
     }
-    setCurrentView(targetView);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const handleBack = () => {
-    setViewHistory((prev) => {
-      if (prev.length > 1) {
-        const nextStack = [...prev];
-        nextStack.pop();
-        const prevView = nextStack[nextStack.length - 1] || 'landing';
-        setCurrentView(prevView);
+  const navigateTo = useCallback(
+    (
+      view: ViewMode,
+      options: boolean | { replace?: boolean; resetStack?: ViewMode[] } = true
+    ) => {
+      const normalizedOptions =
+        typeof options === 'boolean'
+          ? { replace: !options }
+          : options;
+      const targetView = view;
+
+      if (normalizedOptions.resetStack && normalizedOptions.resetStack.length > 0) {
+        const cleanStack = [...normalizedOptions.resetStack];
+        stackFloorIdxRef.current = historyIdxRef.current;
+        viewHistoryRef.current = cleanStack;
+        setViewHistory(cleanStack);
+        currentViewRef.current = targetView;
+        setCurrentView(targetView);
         try {
-          window.history.replaceState({ view: prevView }, '', `#${prevView}`);
+          window.history.replaceState(
+            { view: targetView, idx: historyIdxRef.current, appManaged: true },
+            '',
+            `#${targetView}`
+          );
         } catch (e) {}
         window.scrollTo({ top: 0, behavior: 'smooth' });
-        return nextStack;
-      } else {
-        setCurrentView('landing');
-        try {
-          window.history.replaceState({ view: 'landing' }, '', '#landing');
-        } catch (e) {}
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return ['landing'];
+        return;
       }
-    });
-  };
 
-  // Browser physical/header back button synchronization
+      if (targetView === currentViewRef.current) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const prevStack = viewHistoryRef.current;
+      const isEnteringDashboardFromAuth =
+        (targetView === 'user-dashboard' ||
+          targetView === 'worker-dashboard' ||
+          targetView === 'admin-dashboard') &&
+        AUTH_VIEWS.includes(currentViewRef.current);
+
+      if (normalizedOptions.replace || isEnteringDashboardFromAuth) {
+        const trimmedStack = isEnteringDashboardFromAuth
+          ? prevStack.filter((v, i) => i === 0 || !AUTH_VIEWS.includes(v))
+          : prevStack.slice(0, Math.max(0, prevStack.length - 1));
+        const nextStack =
+          trimmedStack[trimmedStack.length - 1] === targetView
+            ? trimmedStack
+            : [...trimmedStack, targetView];
+
+        viewHistoryRef.current = nextStack;
+        setViewHistory(nextStack);
+        currentViewRef.current = targetView;
+        setCurrentView(targetView);
+        try {
+          window.history.replaceState(
+            { view: targetView, idx: historyIdxRef.current, appManaged: true },
+            '',
+            `#${targetView}`
+          );
+        } catch (e) {}
+      } else {
+        const nextStack =
+          prevStack[prevStack.length - 1] === targetView
+            ? prevStack
+            : [...prevStack, targetView];
+        historyIdxRef.current += 1;
+        viewHistoryRef.current = nextStack;
+        setViewHistory(nextStack);
+        currentViewRef.current = targetView;
+        setCurrentView(targetView);
+        try {
+          window.history.pushState(
+            { view: targetView, idx: historyIdxRef.current, appManaged: true },
+            '',
+            `#${targetView}`
+          );
+        } catch (e) {}
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    []
+  );
+
+  const handleBack = useCallback(() => {
+    const stack = viewHistoryRef.current;
+    const browserIdx =
+      typeof window.history.state?.idx === 'number' ? window.history.state.idx : 0;
+
+    // Use native browser history pop when we have pushed entries above the current stack floor
+    if (
+      stack.length > 1 &&
+      window.history.state?.appManaged &&
+      browserIdx > stackFloorIdxRef.current
+    ) {
+      try {
+        window.history.back();
+        return;
+      } catch (e) {}
+    }
+
+    // Safe in-app fallback (never backs out of the preview iframe)
+    if (stack.length > 1) {
+      const nextStack = stack.slice(0, stack.length - 1);
+      const prevView = nextStack[nextStack.length - 1] || getLogicalParentView(currentViewRef.current);
+      viewHistoryRef.current = nextStack;
+      setViewHistory(nextStack);
+      currentViewRef.current = prevView;
+      setCurrentView(prevView);
+      try {
+        window.history.replaceState(
+          { view: prevView, idx: 0, appManaged: true },
+          '',
+          `#${prevView}`
+        );
+      } catch (e) {}
+      historyIdxRef.current = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    const fallbackView = getLogicalParentView(currentViewRef.current);
+    const nextStack: ViewMode[] = fallbackView === 'landing' ? ['landing'] : ['landing', fallbackView];
+    viewHistoryRef.current = nextStack;
+    setViewHistory(nextStack);
+    currentViewRef.current = fallbackView;
+    setCurrentView(fallbackView);
+    historyIdxRef.current = 0;
+    try {
+      window.history.replaceState(
+        { view: fallbackView, idx: 0, appManaged: true },
+        '',
+        `#${fallbackView}`
+      );
+    } catch (e) {}
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [getLogicalParentView]);
+
+  // Browser Back/Forward synchronization
   useEffect(() => {
     try {
-      if (!window.history.state) {
-        window.history.replaceState({ view: currentView }, '', `#${currentView}`);
-      }
+      window.history.replaceState(
+        { view: currentViewRef.current, idx: 0, appManaged: true },
+        '',
+        `#${currentViewRef.current}`
+      );
+      historyIdxRef.current = 0;
     } catch (e) {}
 
     const handlePopState = (event: PopStateEvent) => {
-      const targetView: ViewMode =
-        (event.state && event.state.view) ||
-        (window.location.hash ? (window.location.hash.replace('#', '') as ViewMode) : 'landing');
-      setCurrentView(targetView);
-      setViewHistory((prev) => {
-        if (prev.length > 1) {
-          return prev.slice(0, prev.length - 1);
+      const hashView = window.location.hash.replace('#', '') as ViewMode;
+      let targetView: ViewMode =
+        event.state?.view && VALID_VIEWS.includes(event.state.view)
+          ? event.state.view
+          : VALID_VIEWS.includes(hashView)
+          ? hashView
+          : 'landing';
+
+      let guardReplaced = false;
+      if (
+        (targetView === 'user-dashboard' ||
+          targetView === 'book-worker' ||
+          targetView === 'register-complaint') &&
+        !currentUserRef.current
+      ) {
+        targetView = 'login';
+        guardReplaced = true;
+      } else if (targetView === 'worker-dashboard' && !currentWorkerRef.current) {
+        targetView = 'worker-login';
+        guardReplaced = true;
+      } else if (targetView === 'admin-dashboard' && !currentUserRef.current?.isAdmin) {
+        targetView = 'admin-login';
+        guardReplaced = true;
+      } else if (targetView === 'complaint-details' && !selectedComplaintRef.current) {
+        targetView = currentUserRef.current?.isAdmin
+          ? 'admin-dashboard'
+          : currentUserRef.current
+          ? 'user-dashboard'
+          : 'landing';
+        guardReplaced = true;
+      }
+
+      const incomingIdx = typeof event.state?.idx === 'number' ? event.state.idx : 0;
+      const prevIdx = historyIdxRef.current;
+      historyIdxRef.current = incomingIdx;
+
+      // Never allow browser Back to resurrect pre-logout protected history entries
+      if (incomingIdx < stackFloorIdxRef.current) {
+        stackFloorIdxRef.current = incomingIdx;
+        const safeStack: ViewMode[] = ['landing'];
+        viewHistoryRef.current = safeStack;
+        setViewHistory(safeStack);
+        currentViewRef.current = 'landing';
+        setCurrentView('landing');
+        try {
+          window.history.replaceState(
+            { view: 'landing', idx: incomingIdx, appManaged: true },
+            '',
+            '#landing'
+          );
+        } catch (e) {}
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const isAlreadyAuthedForAuthView =
+        ((targetView === 'login' || targetView === 'register') &&
+          Boolean(currentUserRef.current) &&
+          !currentUserRef.current?.isAdmin) ||
+        (targetView === 'admin-login' && Boolean(currentUserRef.current?.isAdmin)) ||
+        ((targetView === 'worker-login' || targetView === 'worker-register') &&
+          Boolean(currentWorkerRef.current));
+
+      if (isAlreadyAuthedForAuthView) {
+        if (incomingIdx < prevIdx && incomingIdx > stackFloorIdxRef.current) {
+          try {
+            window.history.back();
+            return;
+          } catch (e) {}
         }
-        return [targetView];
-      });
+        if (targetView === 'admin-login') {
+          targetView = 'admin-dashboard';
+        } else if (targetView === 'worker-login' || targetView === 'worker-register') {
+          targetView = 'worker-dashboard';
+        } else {
+          targetView = 'user-dashboard';
+        }
+        guardReplaced = true;
+      }
+
+      const prevStack = viewHistoryRef.current;
+      let nextStack: ViewMode[];
+      if (incomingIdx < prevIdx && prevStack.length > 1) {
+        nextStack = prevStack.slice(0, Math.max(1, prevStack.length - (prevIdx - incomingIdx)));
+        if (nextStack[nextStack.length - 1] !== targetView) {
+          nextStack = [...nextStack.slice(0, -1), targetView];
+        }
+      } else if (prevStack[prevStack.length - 1] !== targetView) {
+        nextStack = [...prevStack, targetView];
+      } else {
+        nextStack = prevStack;
+      }
+
+      if (guardReplaced) {
+        try {
+          window.history.replaceState(
+            { view: targetView, idx: incomingIdx, appManaged: true },
+            '',
+            `#${targetView}`
+          );
+        } catch (e) {}
+      }
+
+      viewHistoryRef.current = nextStack;
+      setViewHistory(nextStack);
+      currentViewRef.current = targetView;
+      setCurrentView(targetView);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -598,7 +884,7 @@ export default function App() {
             type: 'success',
           });
 
-          setCurrentView('login');
+          navigateTo('login', { replace: true });
           return { success: true, message: 'Account registered successfully!' };
         } else {
           return {
@@ -628,7 +914,7 @@ export default function App() {
           type: 'success',
         });
 
-        setCurrentView('login');
+        navigateTo('login', { replace: true });
         return { success: true, message: 'Account registered successfully!' };
       }
     } catch (err: any) {
@@ -760,11 +1046,12 @@ export default function App() {
 
   // Handle logout
   const handleLogout = () => {
+    currentUserRef.current = null;
     setCurrentUser(null);
     try {
       localStorage.removeItem('railcare_current_user');
     } catch (e) {}
-    setCurrentView('login');
+    navigateTo('login', { resetStack: ['landing', 'login'] });
     setToast({ message: 'You have been logged out securely.', type: 'info' });
   };
 
@@ -936,7 +1223,7 @@ export default function App() {
           message: `Welcome, ${data.worker.fullName}! Connected to ${data.worker.stationCode} station hub.`,
           type: 'success',
         });
-        setCurrentView('worker-dashboard');
+        navigateTo('worker-dashboard');
         return { success: true, message: 'Login successful', worker: data.worker };
       }
 
@@ -957,7 +1244,7 @@ export default function App() {
           setDoc(doc(db, 'workers', String(updated.id)), sanitizeFirestorePayload(updated), { merge: true }).catch(() => {});
         }
         setToast({ message: `Welcome back, ${localFound.fullName}! (Duty profile active)`, type: 'success' });
-        setCurrentView('worker-dashboard');
+        navigateTo('worker-dashboard');
         return { success: true, message: 'Login successful', worker: updated };
       }
 
@@ -984,7 +1271,7 @@ export default function App() {
           setDoc(doc(db, 'workers', String(updated.id)), sanitizeFirestorePayload(updated), { merge: true }).catch(() => {});
         }
         setToast({ message: `Welcome back, ${localFound.fullName}! (Station session active)`, type: 'success' });
-        setCurrentView('worker-dashboard');
+        navigateTo('worker-dashboard');
         return { success: true, message: 'Login successful', worker: updated };
       }
 
@@ -1024,7 +1311,7 @@ export default function App() {
         setDoc(doc(db, 'workers', String(dynamicWorker.id)), sanitizeFirestorePayload(dynamicWorker), { merge: true }).catch(() => {});
       }
       setToast({ message: `Welcome to duty! Profile active for ${dynamicWorker.stationCode}.`, type: 'success' });
-      setCurrentView('worker-dashboard');
+      navigateTo('worker-dashboard');
       return { success: true, message: 'Login successful', worker: dynamicWorker };
     }
   };
@@ -1052,7 +1339,7 @@ export default function App() {
           message: `Worker account created for ${data.worker.fullName}! Verification active for station duty.`,
           type: 'success',
         });
-        setCurrentView('worker-dashboard');
+        navigateTo('worker-dashboard');
         return { success: true, message: 'Registered successfully', worker: data.worker };
       }
 
@@ -1061,7 +1348,7 @@ export default function App() {
         const found = workers.find((w) => w.email.toLowerCase().trim() === String(workerData.email || '').toLowerCase().trim());
         if (found) {
           setCurrentWorker(found);
-          setCurrentView('worker-dashboard');
+          navigateTo('worker-dashboard');
           setToast({ message: `Account already exists for ${found.fullName}. Signed in successfully!`, type: 'success' });
           return { success: true, message: 'Account found and signed in.', worker: found };
         }
@@ -1113,18 +1400,19 @@ export default function App() {
         message: `Worker account created for ${localWorker.fullName}! Station duty active.`,
         type: 'success',
       });
-      setCurrentView('worker-dashboard');
+      navigateTo('worker-dashboard');
       return { success: true, message: 'Registered successfully', worker: localWorker };
     }
   };
 
   const handleWorkerLogout = () => {
+    currentWorkerRef.current = null;
     setCurrentWorker(null);
     try {
       localStorage.removeItem('railcare_current_worker');
     } catch (e) {}
     setToast({ message: 'Worker signed out securely.', type: 'info' });
-    setCurrentView('landing');
+    navigateTo('landing', { resetStack: ['landing'] });
   };
 
   const handleUpdateWorkerAvailability = async (availability: WorkerAvailabilityStatus) => {
@@ -1623,7 +1911,7 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#F8FAFB] text-[#202A2B] font-sans selection:bg-[#DDF8EF] overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#070709] text-zinc-100 font-sans selection:bg-blue-950 selection:text-blue-200 overflow-x-hidden">
       {/* Moving Realistic Indian Passenger Train Background */}
       <MovingTrainBackground />
 
@@ -1645,27 +1933,27 @@ export default function App() {
       {toast && (
         <div className="max-w-4xl mx-auto px-4 w-full pt-4">
           <div
-            className={`p-4 rounded-2xl border text-xs flex items-center justify-between shadow-xs transition-all ${
+            className={`p-4 rounded-2xl border text-xs flex items-center justify-between transition-all ${
               toast.type === 'success'
-                ? 'bg-[#DDF8EF] border-[#65D6B0]/40 text-[#1E6B52]'
+                ? 'bg-[#111114] border-emerald-700/60 text-emerald-300'
                 : toast.type === 'danger'
-                ? 'bg-[#FBE0E6] border-[#D72645]/40 text-[#92182D]'
-                : 'bg-[#D7F7FC] border-[#00B8D9]/40 text-[#007D99]'
+                ? 'bg-[#1A080A] border-red-700/70 text-red-300'
+                : 'bg-[#0C1322] border-blue-700/60 text-blue-100'
             }`}
           >
             <div className="flex items-center gap-2.5">
               {toast.type === 'success' ? (
-                <CheckCircle className="w-4 h-4 text-amber-600 shrink-0" />
+                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
               ) : toast.type === 'danger' ? (
-                <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
               ) : (
-                <Info className="w-4 h-4 text-yellow-600 shrink-0" />
+                <Info className="w-4 h-4 text-blue-400 shrink-0" />
               )}
               <span className="font-semibold">{toast.message}</span>
             </div>
             <button
               onClick={() => setToast(null)}
-              className="font-bold opacity-60 hover:opacity-100 text-sm ml-3 cursor-pointer"
+              className="font-bold opacity-70 hover:opacity-100 text-sm ml-3 cursor-pointer"
             >
               ×
             </button>
@@ -1820,6 +2108,7 @@ export default function App() {
               currentUser={currentUser}
               onSubmitComplaint={handleSubmitComplaint}
               onNavigate={navigateTo}
+              onBack={handleBack}
               onSelectComplaint={(c) => {
                 setSelectedComplaint(c);
                 navigateTo('complaint-details');
@@ -1842,6 +2131,7 @@ export default function App() {
               currentUser={currentUser}
               onUpdateStatus={handleUpdateStatus}
               onNavigate={navigateTo}
+              onBack={handleBack}
             />
           ) : (
             <LandingPage
@@ -1857,6 +2147,7 @@ export default function App() {
           <AdminLoginPage
             onAdminLogin={handleAdminLogin}
             onNavigate={navigateTo}
+            onBack={handleBack}
           />
         )}
 
@@ -1880,29 +2171,30 @@ export default function App() {
               navigateTo('complaint-details');
             }}
             onNavigate={navigateTo}
+            onBack={handleBack}
           />
         )}
       </main>
 
       {/* Clean VYOM RATH Footer */}
-      <footer className="bg-[#202A2B] text-slate-400 py-6 border-t border-[#202A2B] mt-auto">
+      <footer className="bg-[#09090B] text-zinc-400 py-6 border-t border-zinc-800/80 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-black text-white tracking-tight">VYOMRATH</span>
+            <span className="font-black text-white tracking-tight"><span className="text-blue-400">VYOM</span><span className="text-red-500">RATH</span></span>
             <span>·</span>
             <span>Indian Railways Grievance &amp; Workforce Redressal</span>
           </div>
 
-          <div className="flex items-center gap-5 font-semibold text-slate-300">
-            <button onClick={() => navigateTo('landing')} className="hover:text-[#65D6B0] cursor-pointer">Home</button>
-            <button onClick={() => navigateTo('portal-selection')} className="hover:text-[#65D6B0] cursor-pointer">Portals</button>
+          <div className="flex items-center gap-5 font-semibold text-zinc-400">
+            <button onClick={() => navigateTo('landing')} className="hover:text-blue-400 transition-colors cursor-pointer">Home</button>
+            <button onClick={() => navigateTo('portal-selection')} className="hover:text-blue-400 transition-colors cursor-pointer">Portals</button>
             {currentUser && (
-              <button onClick={() => navigateTo(currentUser.isAdmin ? 'admin-dashboard' : 'user-dashboard')} className="hover:text-[#65D6B0] cursor-pointer">
+              <button onClick={() => navigateTo(currentUser.isAdmin ? 'admin-dashboard' : 'user-dashboard')} className="hover:text-red-400 transition-colors cursor-pointer">
                 {currentUser.isAdmin ? 'Officer Panel' : 'Passenger Panel'}
               </button>
             )}
             {currentWorker && (
-              <button onClick={() => navigateTo('worker-dashboard')} className="hover:text-[#00B8D9] cursor-pointer">
+              <button onClick={() => navigateTo('worker-dashboard')} className="hover:text-blue-400 transition-colors cursor-pointer">
                 Worker Duty
               </button>
             )}

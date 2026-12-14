@@ -1,9 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Worker, WorkerSkillCategory, RailwayStation, ViewMode } from '../types';
+import { Worker, WorkerSkillCategory, ViewMode } from '../types';
 import { 
   WORKER_SKILL_CATEGORIES, 
-  RAILWAY_STATIONS, 
-  SKILLS_BY_CATEGORY 
+  RAILWAY_STATIONS
 } from '../data/mockData';
 import { 
   Search, 
@@ -11,16 +10,10 @@ import {
   Briefcase, 
   Star, 
   ShieldCheck, 
-  CheckCircle2, 
-  Filter, 
-  Wrench, 
   Sparkles, 
-  Clock, 
   Eye, 
   ArrowRight, 
   X,
-  Phone,
-  Calendar,
   Check
 } from 'lucide-react';
 
@@ -44,14 +37,13 @@ const CATEGORY_ICONS: Record<string, string> = {
 export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplaceProps> = ({
   workers,
   onSelectWorkerForBooking,
-  onNavigate,
-  currentUser,
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedStation, setSelectedStation] = useState<string>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [onlyAvailable, setOnlyAvailable] = useState<boolean>(false);
   const [inspectedWorker, setInspectedWorker] = useState<Worker | null>(null);
+  const [failedImages, setFailedImages] = useState<Record<number, boolean>>({});
 
   // Filter workers based on search, station, category, availability
   const filteredWorkers = useMemo(() => {
@@ -114,16 +106,16 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
   return (
     <div className="space-y-8">
       {/* SECTION HEADER */}
-      <div className="bg-white rounded-3xl border border-[#DDE4E6] p-6 sm:p-8 shadow-sm">
+      <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-6 sm:p-8 shadow-2xl">
         <div className="max-w-3xl space-y-2 mb-6">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#DDF8EF] text-[#1E6B52] text-xs font-black uppercase tracking-wider border border-[#65D6B0]/40">
-            <Sparkles className="w-3.5 h-3.5 text-[#3EA684]" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-950/60 text-blue-300 text-xs font-black uppercase tracking-wider border border-blue-800/60">
+            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
             <span>SERVICE-FIRST MARKETPLACE</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black text-[#202A2B] tracking-tight">
+          <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Find Assistance Near Your Station
           </h2>
-          <p className="text-xs sm:text-sm text-[#526365] leading-relaxed">
+          <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
             Discover skilled service providers, book assistance, and coordinate your meeting directly at your train coach and platform.
           </p>
         </div>
@@ -133,18 +125,20 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             {/* Search Input */}
             <div className="md:col-span-5 relative">
-              <Search className="w-4 h-4 text-[#7E9092] absolute left-3.5 top-3" />
+              <Search className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search problem, skill (e.g. AC cooling, tap leak, luggage)..."
-                className="w-full pl-9 pr-3.5 py-2.5 text-xs bg-[#F8FAFB] border border-[#DDE4E6] rounded-xl text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] shadow-2xs font-medium"
+                aria-label="Search problem or worker skill"
+                className="w-full pl-9 pr-8 py-2.5 text-xs bg-[#18181D] border border-zinc-700 rounded-xl text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs font-medium"
               />
               {searchTerm && (
                 <button
                   onClick={() => setSearchTerm('')}
-                  className="absolute right-3 top-3 text-[#7E9092] hover:text-[#202A2B] cursor-pointer"
+                  className="absolute right-3 top-3 text-zinc-400 hover:text-white cursor-pointer"
+                  aria-label="Clear search"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -153,11 +147,12 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
 
             {/* Station Selector */}
             <div className="md:col-span-4 relative">
-              <MapPin className="w-4 h-4 text-[#7E9092] absolute left-3.5 top-3" />
+              <MapPin className="w-4 h-4 text-zinc-500 absolute left-3.5 top-3" />
               <select
                 value={selectedStation}
                 onChange={(e) => setSelectedStation(e.target.value)}
-                className="w-full pl-9 pr-3.5 py-2.5 text-xs bg-[#F8FAFB] border border-[#DDE4E6] rounded-xl text-[#202A2B] font-bold focus:outline-none focus:ring-2 focus:ring-[#65D6B0] shadow-2xs cursor-pointer"
+                aria-label="Filter by railway station"
+                className="w-full pl-9 pr-3.5 py-2.5 text-xs bg-[#18181D] border border-zinc-700 rounded-xl text-zinc-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs cursor-pointer"
               >
                 <option value="ALL">All Railway Stations</option>
                 {RAILWAY_STATIONS.map((st) => (
@@ -173,7 +168,8 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-xs bg-[#F8FAFB] border border-[#DDE4E6] rounded-xl text-[#202A2B] font-bold focus:outline-none focus:ring-2 focus:ring-[#65D6B0] shadow-2xs cursor-pointer"
+                aria-label="Filter by service category"
+                className="w-full px-3.5 py-2.5 text-xs bg-[#18181D] border border-zinc-700 rounded-xl text-zinc-100 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-2xs cursor-pointer"
               >
                 <option value="ALL">All Service Categories</option>
                 {WORKER_SKILL_CATEGORIES.map((cat) => (
@@ -188,12 +184,12 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
           {/* Availability and Clear Filter Controls */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-xs">
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-2 cursor-pointer font-bold text-[#202A2B]">
+              <label className="flex items-center gap-2 cursor-pointer font-bold text-zinc-200">
                 <input
                   type="checkbox"
                   checked={onlyAvailable}
                   onChange={(e) => setOnlyAvailable(e.target.checked)}
-                  className="rounded border-[#DDE4E6] text-[#1E6B52] focus:ring-[#65D6B0]"
+                  className="rounded border-zinc-600 bg-[#18181D] text-blue-600 focus:ring-blue-600 accent-blue-600"
                 />
                 <span>Only Show Available Personnel</span>
               </label>
@@ -201,7 +197,7 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
               {(searchTerm || selectedStation !== 'ALL' || selectedCategory !== 'ALL' || onlyAvailable) && (
                 <button
                   onClick={handleClearFilters}
-                  className="text-xs font-bold text-[#D72645] hover:underline cursor-pointer flex items-center gap-1"
+                  className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer flex items-center gap-1"
                 >
                   <X className="w-3 h-3" />
                   <span>Clear All Filters</span>
@@ -209,15 +205,15 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
               )}
             </div>
 
-            <div className="text-xs text-[#526365] font-semibold">
-              Showing <strong className="text-[#202A2B]">{filteredWorkers.length}</strong> verified station specialist(s)
+            <div className="text-xs text-zinc-400 font-semibold tabular-nums">
+              Showing <strong className="text-white">{filteredWorkers.length}</strong> verified station specialist(s)
             </div>
           </div>
         </div>
 
         {/* SERVICE CATEGORIES INTERACTIVE CARDS */}
-        <div className="mt-6 pt-6 border-t border-[#DDE4E6]">
-          <div className="text-[11px] font-black text-[#526365] uppercase tracking-wider mb-3">
+        <div className="mt-6 pt-6 border-t border-zinc-800">
+          <div className="text-[11px] font-black text-zinc-400 uppercase tracking-wider mb-3">
             Popular Station Service Categories
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
@@ -230,8 +226,8 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
                   onClick={() => setSelectedCategory(isSelected ? 'ALL' : cat)}
                   className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex flex-col justify-between h-24 ${
                     isSelected
-                      ? 'bg-[#202A2B] text-white border-[#202A2B] shadow-xs'
-                      : 'bg-[#F8FAFB] border-[#DDE4E6] text-[#202A2B] hover:border-[#65D6B0] hover:bg-white'
+                      ? 'bg-blue-600 text-white border-blue-500 shadow-xs'
+                      : 'bg-[#18181D] border-zinc-800 text-zinc-200 hover:border-blue-500/60 hover:bg-[#141A29]'
                   }`}
                 >
                   <span className="text-xl">{icon}</span>
@@ -248,187 +244,209 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
       {/* MATCHING WORKER CARDS GRID */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-black text-[#202A2B] tracking-tight">
+          <h3 className="text-lg font-black text-white tracking-tight">
             Verified Station Personnel
           </h3>
-          <span className="text-xs text-[#526365]">
+          <span className="text-xs text-zinc-400">
             Platform Halt Coach Assistance
           </span>
         </div>
 
         {filteredWorkers.length === 0 ? (
-          <div className="bg-white rounded-3xl border border-[#DDE4E6] p-12 text-center space-y-3 shadow-xs">
-            <Briefcase className="w-12 h-12 text-[#7E9092] mx-auto opacity-50" />
-            <h4 className="text-base font-bold text-[#202A2B]">No Verified Workers Match Your Criteria</h4>
-            <p className="text-xs text-[#526365] max-w-md mx-auto">
+          <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-12 text-center space-y-3 shadow-xs">
+            <Briefcase className="w-12 h-12 text-zinc-600 mx-auto" />
+            <h4 className="text-base font-bold text-white">No Verified Workers Match Your Criteria</h4>
+            <p className="text-xs text-zinc-400 max-w-md mx-auto">
               We couldn't find active technicians at this station matching your specific filter. Try selecting "All Railway Stations" or resetting filters.
             </p>
             <button
               onClick={handleClearFilters}
-              className="px-4 py-2 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
+              className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl transition cursor-pointer shadow-xs"
             >
               Reset Filters &amp; View All
             </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredWorkers.map((worker) => (
-              <div
-                key={worker.id}
-                className="bg-white rounded-2xl border border-[#DDE4E6] p-5 shadow-xs hover:border-[#65D6B0] hover:shadow-md transition-all flex flex-col justify-between group"
-              >
-                <div className="space-y-4">
-                  {/* Top: Avatar & Badges */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={worker.profileImage || worker.verificationPhoto || 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&fit=crop&w=150&q=80'}
-                        alt={worker.fullName}
-                        className="w-12 h-12 rounded-xl object-cover border border-[#DDE4E6] group-hover:scale-105 transition-transform shrink-0"
-                      />
-                      <div>
-                        <div className="flex items-center gap-1.5">
-                          <h4 className="text-sm font-black text-[#202A2B] group-hover:text-[#1E6B52] transition-colors truncate max-w-[150px]">
-                            {worker.fullName}
-                          </h4>
-                          <span title="Railway Verified">
-                            <ShieldCheck className="w-3.5 h-3.5 text-[#3EA684] shrink-0" />
+            {filteredWorkers.map((worker) => {
+              const avatarSrc = worker.profileImage || worker.verificationPhoto || 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&fit=crop&w=150&q=80';
+              const showInitialsFallback = failedImages[worker.id];
+
+              return (
+                <div
+                  key={worker.id}
+                  className="bg-[#111114] rounded-2xl border border-zinc-800 p-5 shadow-xs hover:border-blue-500/70 hover:shadow-xl transition-all flex flex-col justify-between group"
+                >
+                  <div className="space-y-4">
+                    {/* Top: Avatar & Badges */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3">
+                        {showInitialsFallback ? (
+                          <div className="w-12 h-12 rounded-xl bg-blue-600 text-white font-black flex items-center justify-center text-base border border-blue-500 shrink-0">
+                            {worker.fullName.charAt(0)}
+                          </div>
+                        ) : (
+                          <img
+                            src={avatarSrc}
+                            alt={worker.fullName}
+                            referrerPolicy="no-referrer"
+                            onError={() => setFailedImages((prev) => ({ ...prev, [worker.id]: true }))}
+                            className="w-12 h-12 rounded-xl object-cover border border-zinc-700 group-hover:scale-105 transition-transform shrink-0 bg-[#18181D]"
+                          />
+                        )}
+                        <div>
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="text-sm font-black text-white group-hover:text-blue-400 transition-colors truncate max-w-[150px]">
+                              {worker.fullName}
+                            </h4>
+                            <span title="Railway Verified">
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-mono tabular-nums font-bold text-blue-300 bg-blue-950/60 border border-blue-800/50 px-1.5 py-0.5 rounded inline-block mt-0.5">
+                            {worker.workerId}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono font-bold text-[#007D99] bg-[#D7F7FC] px-1.5 py-0.5 rounded">
-                          {worker.workerId}
-                        </span>
                       </div>
-                    </div>
 
-                    <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
-                      worker.availability === 'Available'
-                        ? 'bg-[#DDF8EF] text-[#1E6B52] border border-[#65D6B0]/40'
-                        : 'bg-[#FBE0E6] text-[#92182D] border border-[#D72645]/40'
-                    }`}>
-                      {worker.availability}
-                    </span>
-                  </div>
-
-                  {/* Role & Bio */}
-                  <div>
-                    <span className="text-xs font-black text-[#202A2B] block">
-                      {worker.skillCategory}
-                    </span>
-                    <p className="text-[11px] text-[#526365] mt-1 line-clamp-2 leading-relaxed">
-                      {worker.bio || worker.headline || 'Certified railway services provider stationed for rapid passenger assistance.'}
-                    </p>
-                  </div>
-
-                  {/* Skills Tag Pills */}
-                  {Array.isArray(worker.skills) && worker.skills.length > 0 && (
-                    <div className="flex flex-wrap gap-1 pt-1">
-                      {worker.skills.slice(0, 2).map((sk) => (
-                        <span key={sk} className="text-[9px] font-semibold bg-[#F0F4F6] text-[#202A2B] px-2 py-0.5 rounded-md border border-[#DDE4E6] truncate max-w-[140px]">
-                          {sk}
-                        </span>
-                      ))}
-                      {worker.skills.length > 2 && (
-                        <span className="text-[9px] font-semibold text-[#526365] px-1 py-0.5">
-                          +{worker.skills.length - 2} more
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Station, Experience & Rating Meta */}
-                  <div className="space-y-1.5 text-xs text-[#526365] pt-3 border-t border-[#DDE4E6]">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px]">Station Hub:</span>
-                      <strong className="text-[#202A2B] font-bold text-[11px]">
-                        {worker.stationName} ({worker.stationCode})
-                      </strong>
-                    </div>
-
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px]">Experience:</span>
-                      <span className="text-[#202A2B] font-semibold text-[11px]">
-                        {worker.experienceYears || 2} Years Practical
+                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shrink-0 ${
+                        worker.availability === 'Available'
+                          ? 'bg-emerald-950/60 text-emerald-300 border border-emerald-800/60'
+                          : 'bg-red-950/60 text-red-300 border border-red-800/60'
+                      }`}>
+                        {worker.availability}
                       </span>
                     </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px]">Passenger Rating:</span>
-                      <div className="flex items-center gap-1">
-                        <Star className="w-3.5 h-3.5 text-[#EAB308] fill-current" />
-                        <strong className="text-[#202A2B] text-xs font-bold">
-                          {worker.rating ? worker.rating.toFixed(1) : '5.0'}
+                    {/* Role & Bio */}
+                    <div>
+                      <span className="text-xs font-black text-zinc-100 block">
+                        {worker.skillCategory}
+                      </span>
+                      <p className="text-[11px] text-zinc-400 mt-1 line-clamp-2 leading-relaxed">
+                        {worker.bio || worker.headline || 'Certified railway services provider stationed for rapid passenger assistance.'}
+                      </p>
+                    </div>
+
+                    {/* Skills Tag Pills */}
+                    {Array.isArray(worker.skills) && worker.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-1 pt-1">
+                        {worker.skills.slice(0, 2).map((sk) => (
+                          <span key={sk} className="text-[9px] font-semibold bg-[#18181D] text-zinc-300 px-2 py-0.5 rounded-md border border-zinc-800 truncate max-w-[140px]">
+                            {sk}
+                          </span>
+                        ))}
+                        {worker.skills.length > 2 && (
+                          <span className="text-[9px] font-semibold text-zinc-500 px-1 py-0.5">
+                            +{worker.skills.length - 2} more
+                          </span>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Station, Experience & Rating Meta */}
+                    <div className="space-y-1.5 text-xs text-zinc-400 pt-3 border-t border-zinc-800">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px]">Station Hub:</span>
+                        <strong className="text-zinc-100 font-bold text-[11px]">
+                          {worker.stationName} ({worker.stationCode})
                         </strong>
-                        <span className="text-[10px] text-[#7E9092]">
-                          ({worker.totalJobsCompleted || 12} jobs)
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px]">Experience:</span>
+                        <span className="text-zinc-200 font-semibold text-[11px] tabular-nums">
+                          {worker.experienceYears || 2} Years Practical
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px]">Passenger Rating:</span>
+                        <div className="flex items-center gap-1">
+                          <Star className="w-3.5 h-3.5 text-amber-400 fill-current" />
+                          <strong className="text-white text-xs font-bold tabular-nums">
+                            {worker.rating ? worker.rating.toFixed(1) : '5.0'}
+                          </strong>
+                          <span className="text-[10px] text-zinc-500 tabular-nums">
+                            ({worker.totalJobsCompleted || 12} jobs)
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <span className="text-[11px]">Assistance Fee:</span>
+                        <span className="text-[11px] font-bold text-emerald-400">
+                          Govt Approved Assistance
                         </span>
                       </div>
                     </div>
+                  </div>
 
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px]">Assistance Fee:</span>
-                      <span className="text-[11px] font-bold text-[#1E6B52]">
-                        Govt Approved Assistance
-                      </span>
-                    </div>
+                  {/* Bottom Actions */}
+                  <div className="mt-5 pt-3 border-t border-zinc-800 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setInspectedWorker(worker)}
+                      className="py-2 px-3 bg-[#18181D] hover:bg-zinc-800 hover:border-blue-500/60 text-zinc-200 text-xs font-bold rounded-xl border border-zinc-700 transition flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 text-blue-400" />
+                      <span>View Profile</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectWorkerForBooking(worker, worker.skillCategory as WorkerSkillCategory)}
+                      className="py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                    >
+                      <span>Book Service</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-white" />
+                    </button>
                   </div>
                 </div>
-
-                {/* Bottom Actions */}
-                <div className="mt-5 pt-3 border-t border-[#DDE4E6] grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setInspectedWorker(worker)}
-                    className="py-2 px-3 bg-[#F8FAFB] hover:bg-[#F0F4F6] text-[#202A2B] text-xs font-bold rounded-xl border border-[#DDE4E6] transition flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5 text-[#526365]" />
-                    <span>View Profile</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => onSelectWorkerForBooking(worker, worker.skillCategory as WorkerSkillCategory)}
-                    className="py-2 px-3 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs border border-[#202A2B]"
-                  >
-                    <span>Book Service</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-[#65D6B0]" />
-                  </button>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
       {/* WORKER PROFILE DETAIL MODAL */}
       {inspectedWorker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
-          <div className="bg-white rounded-3xl border border-[#DDE4E6] max-w-lg w-full p-6 sm:p-8 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-fadeIn">
+          <div className="bg-[#111114] rounded-3xl border border-zinc-800 max-w-lg w-full p-6 sm:p-8 shadow-2xl relative space-y-6 max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setInspectedWorker(null)}
-              className="absolute right-5 top-5 p-2 rounded-full hover:bg-[#F0F4F6] text-[#7E9092] hover:text-[#202A2B] transition cursor-pointer"
+              className="absolute right-5 top-5 p-2 rounded-full hover:bg-zinc-800 text-zinc-400 hover:text-white transition cursor-pointer"
+              aria-label="Close modal"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-4">
-              <img
-                src={inspectedWorker.profileImage || inspectedWorker.verificationPhoto || 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&fit=crop&w=200&q=80'}
-                alt={inspectedWorker.fullName}
-                className="w-16 h-16 rounded-2xl object-cover border border-[#DDE4E6] shadow-xs"
-              />
+              {failedImages[inspectedWorker.id] ? (
+                <div className="w-16 h-16 rounded-2xl bg-blue-600 text-white font-black flex items-center justify-center text-2xl border border-blue-500 shrink-0">
+                  {inspectedWorker.fullName.charAt(0)}
+                </div>
+              ) : (
+                <img
+                  src={inspectedWorker.profileImage || inspectedWorker.verificationPhoto || 'https://images.unsplash.com/photo-1541888946425-d0fbb186156f?auto=format&fit=crop&w=200&q=80'}
+                  alt={inspectedWorker.fullName}
+                  referrerPolicy="no-referrer"
+                  onError={() => setFailedImages((prev) => ({ ...prev, [inspectedWorker.id]: true }))}
+                  className="w-16 h-16 rounded-2xl object-cover border border-zinc-700 shadow-xs bg-[#18181D]"
+                />
+              )}
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xl font-black text-[#202A2B]">
+                  <h3 className="text-xl font-black text-white">
                     {inspectedWorker.fullName}
                   </h3>
-                  <ShieldCheck className="w-4 h-4 text-[#3EA684]" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 </div>
                 <div className="flex items-center gap-2 mt-1">
-                  <span className="text-xs font-mono font-bold bg-[#D7F7FC] text-[#007D99] px-2 py-0.5 rounded">
+                  <span className="text-xs font-mono tabular-nums font-bold bg-blue-950/60 text-blue-300 border border-blue-800/50 px-2 py-0.5 rounded">
                     {inspectedWorker.workerId}
                   </span>
-                  <span className="text-xs font-bold text-[#1E6B52] bg-[#DDF8EF] px-2 py-0.5 rounded">
+                  <span className="text-xs font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded">
                     {inspectedWorker.verificationStatus}
                   </span>
                 </div>
@@ -436,61 +454,61 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-black uppercase tracking-wider text-[#526365]">
+              <span className="text-xs font-black uppercase tracking-wider text-zinc-400">
                 Specialist Category
               </span>
-              <div className="text-sm font-bold text-[#202A2B]">
+              <div className="text-sm font-bold text-white">
                 {inspectedWorker.skillCategory}
               </div>
-              <p className="text-xs text-[#526365] leading-relaxed pt-1">
+              <p className="text-xs text-zinc-300 leading-relaxed pt-1">
                 {inspectedWorker.bio || inspectedWorker.headline}
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#F8FAFB] border border-[#DDE4E6] space-y-2 text-xs">
+            <div className="p-4 rounded-2xl bg-[#18181D] border border-zinc-800 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#526365]">Station Hub:</span>
-                <strong className="text-[#202A2B]">{inspectedWorker.stationName} ({inspectedWorker.stationCode})</strong>
+                <span className="text-zinc-400">Station Hub:</span>
+                <strong className="text-white">{inspectedWorker.stationName} ({inspectedWorker.stationCode})</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#526365]">Station City:</span>
-                <strong className="text-[#202A2B]">{inspectedWorker.city}</strong>
+                <span className="text-zinc-400">Station City:</span>
+                <strong className="text-white">{inspectedWorker.city}</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#526365]">Experience:</span>
-                <strong className="text-[#202A2B]">{inspectedWorker.experienceYears} Years Certified</strong>
+                <span className="text-zinc-400">Experience:</span>
+                <strong className="text-white tabular-nums">{inspectedWorker.experienceYears} Years Certified</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#526365]">Total Completed Coach Tasks:</span>
-                <strong className="text-[#3EA684]">{inspectedWorker.totalJobsCompleted || 14} Jobs</strong>
+                <span className="text-zinc-400">Total Completed Coach Tasks:</span>
+                <strong className="text-emerald-400 tabular-nums">{inspectedWorker.totalJobsCompleted || 14} Jobs</strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#526365]">Qualifications:</span>
-                <span className="text-[#202A2B] font-medium text-right max-w-[200px] truncate">
+                <span className="text-zinc-400">Qualifications:</span>
+                <span className="text-zinc-200 font-medium text-right max-w-[200px] truncate">
                   {inspectedWorker.qualifications || 'Certified Technical Trade Verification'}
                 </span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <span className="text-xs font-black uppercase tracking-wider text-[#526365]">
+              <span className="text-xs font-black uppercase tracking-wider text-zinc-400">
                 Verified Skills
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {Array.isArray(inspectedWorker.skills) && inspectedWorker.skills.map((sk) => (
-                  <span key={sk} className="text-xs font-semibold bg-[#DDF8EF] text-[#1E6B52] px-2.5 py-1 rounded-lg border border-[#65D6B0]/40 flex items-center gap-1">
-                    <Check className="w-3 h-3 text-[#3EA684]" />
+                  <span key={sk} className="text-xs font-semibold bg-emerald-950/50 text-emerald-300 px-2.5 py-1 rounded-lg border border-emerald-800/50 flex items-center gap-1">
+                    <Check className="w-3 h-3 text-emerald-400" />
                     <span>{sk}</span>
                   </span>
                 ))}
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#DDE4E6] flex items-center justify-end gap-3">
+            <div className="pt-4 border-t border-zinc-800 flex items-center justify-end gap-3">
               <button
                 type="button"
                 onClick={() => setInspectedWorker(null)}
-                className="px-4 py-2.5 bg-[#F0F4F6] hover:bg-[#DDE4E6] text-[#202A2B] text-xs font-bold rounded-xl transition cursor-pointer"
+                className="px-4 py-2.5 bg-[#18181D] hover:bg-zinc-800 text-zinc-200 border border-zinc-700 text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 Close
               </button>
@@ -501,10 +519,10 @@ export const ServiceDiscoveryMarketplace: React.FC<ServiceDiscoveryMarketplacePr
                   setInspectedWorker(null);
                   onSelectWorkerForBooking(target, target.skillCategory as WorkerSkillCategory);
                 }}
-                className="px-5 py-2.5 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white text-xs font-black rounded-xl transition flex items-center gap-2 cursor-pointer shadow-xs border border-[#202A2B]"
+                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl transition flex items-center gap-2 cursor-pointer shadow-xs"
               >
                 <span>Book This Specialist</span>
-                <ArrowRight className="w-4 h-4 text-[#65D6B0]" />
+                <ArrowRight className="w-4 h-4 text-white" />
               </button>
             </div>
           </div>

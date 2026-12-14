@@ -53,7 +53,6 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
       return;
     }
 
-    // Sanitize mobile input: remove non-digits, accept +91 or 0 prefix
     const rawDigits = mobile.replace(/\D/g, '');
     let cleanMobile = rawDigits;
     if (rawDigits.length === 12 && rawDigits.startsWith('91')) {
@@ -107,17 +106,17 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <button
           onClick={onBack || (() => onNavigate('landing'))}
-          className="inline-flex items-center gap-2 text-xs font-bold text-[#202A2B] hover:text-[#B94A3A] transition cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-zinc-200 hover:text-white transition cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4 text-[#B94A3A]" />
-          <span>Back to Home</span>
+          <ArrowLeft className="w-4 h-4 text-blue-400" />
+          <span>Back</span>
         </button>
 
         <div className="flex items-center gap-2 text-xs font-semibold">
-          <span className="text-[#526365]">Already registered?</span>
+          <span className="text-zinc-400">Already registered?</span>
           <button
             onClick={() => onNavigate('worker-login')}
-            className="text-[#007D99] underline hover:text-[#00B8D9] font-bold cursor-pointer"
+            className="text-blue-400 underline hover:text-blue-300 font-bold cursor-pointer"
           >
             Worker Sign In
           </button>
@@ -127,45 +126,45 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         
         {/* Left Column: Form */}
-        <div className="lg:col-span-7 bg-white rounded-3xl border border-[#DDE4E6] p-6 sm:p-8 shadow-sm">
+        <div className="lg:col-span-7 bg-[#111114] rounded-3xl border border-zinc-800 p-6 sm:p-8">
           <div className="flex items-center gap-2 mb-2">
-            <span className="px-2.5 py-0.5 bg-[#D7F7FC] text-[#007D99] text-[10px] font-black rounded-md tracking-wider uppercase border border-[#00B8D9]/40">
+            <span className="text-[10px] font-black tracking-wider uppercase text-blue-400">
               VYOM RATH WORKFORCE
             </span>
-            <span className="text-xs text-[#526365] font-medium">Station Service Registration</span>
+            <span className="text-xs text-zinc-400 font-medium">· Station Service Registration</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-black text-[#202A2B] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Register as Railway Gig Worker
           </h1>
-          <p className="text-xs text-[#526365] mt-1 mb-6">
+          <p className="text-xs text-zinc-400 mt-1 mb-6">
             Join the verified on-demand workforce providing essential assistance to passengers at railway stations.
           </p>
 
           {/* Verification Box */}
-          <div className="bg-[#DDF8EF]/50 border border-[#65D6B0]/40 rounded-2xl p-4 mb-6 flex items-start gap-3 text-xs text-[#202A2B]">
-            <Shield className="w-5 h-5 text-[#1E6B52] shrink-0 mt-0.5" />
+          <div className="bg-[#18181D] border border-blue-800/50 rounded-2xl p-4 mb-6 flex items-start gap-3 text-xs text-zinc-200">
+            <Shield className="w-5 h-5 text-blue-400 shrink-0 mt-0.5" />
             <div>
-              <p className="font-bold text-[#202A2B]">Immediate Station Dispatch &amp; Visibility</p>
-              <p className="text-[#526365] mt-0.5 text-[11px] leading-relaxed">
+              <p className="font-bold text-white">Immediate Station Dispatch &amp; Visibility</p>
+              <p className="text-zinc-400 mt-0.5 text-[11px] leading-relaxed">
                 Registered railway workers connect directly to the central station dispatch. Once registered, your profile is immediately visible to passengers across all devices.
               </p>
             </div>
           </div>
 
           {error && (
-            <div className="mb-6 p-4 rounded-xl bg-[#FBE0E6] border border-[#D72645]/40 text-[#92182D] text-xs space-y-2">
+            <div className="mb-6 p-4 rounded-xl bg-red-950/50 border border-red-700/60 text-red-300 text-xs space-y-2">
               <div className="flex items-start gap-2.5">
-                <AlertCircle className="w-4 h-4 shrink-0 text-[#D72645] mt-0.5" />
-                <span className="font-semibold text-[#92182D]">{error}</span>
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-500 mt-0.5" />
+                <span className="font-semibold text-red-300">{error}</span>
               </div>
               {error.toLowerCase().includes('already exists') && (
-                <div className="pt-2 border-t border-[#D72645]/20 flex items-center justify-between gap-3">
-                  <span className="text-[11px] text-[#526365]">Already registered?</span>
+                <div className="pt-2 border-t border-red-800/40 flex items-center justify-between gap-3">
+                  <span className="text-[11px] text-zinc-400">Already registered?</span>
                   <button
                     type="button"
                     onClick={() => onNavigate('worker-login')}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#007D99] hover:bg-[#00B8D9] text-white font-bold rounded-lg text-xs transition cursor-pointer shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-xs transition cursor-pointer"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span>Sign In Now</span>
@@ -179,59 +178,63 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
             
             {/* Full Name */}
             <div>
-              <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                Full Legal Name <span className="text-[#D72645]">*</span>
+              <label htmlFor="wrk-reg-name" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                Full Legal Name <span className="text-red-500">*</span>
               </label>
               <input
+                id="wrk-reg-name"
                 type="text"
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="e.g. Ramesh Kumar Verma"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
               />
             </div>
 
             {/* Email and Mobile */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                  Email Address <span className="text-[#D72645]">*</span>
+                <label htmlFor="wrk-reg-email" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                  Email Address <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="wrk-reg-email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="e.g. ramesh@vyomrath.worker"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                  Mobile Number <span className="text-[#D72645]">*</span>
+                <label htmlFor="wrk-reg-mobile" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                  Mobile Number <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="wrk-reg-mobile"
                   type="tel"
                   required
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   placeholder="10-digit mobile number"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
                 />
               </div>
             </div>
 
             {/* Service Skill Category */}
             <div>
-              <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                Primary Railway Skill Category <span className="text-[#D72645]">*</span>
+              <label htmlFor="wrk-reg-skill" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                Primary Railway Skill Category <span className="text-red-500">*</span>
               </label>
               <select
+                id="wrk-reg-skill"
                 value={skillCategory}
                 onChange={(e) => setSkillCategory(e.target.value as WorkerSkillCategory)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
               >
                 {WORKER_SKILL_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -244,13 +247,14 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
             {/* Station and Experience */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                  Assigned Station Hub <span className="text-[#D72645]">*</span>
+                <label htmlFor="wrk-reg-station" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                  Assigned Station Hub <span className="text-red-500">*</span>
                 </label>
                 <select
+                  id="wrk-reg-station"
                   value={stationCode}
                   onChange={(e) => setStationCode(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
                 >
                   {RAILWAY_STATIONS.map((stn) => (
                     <option key={stn.code} value={stn.code}>
@@ -261,16 +265,17 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
+                <label htmlFor="wrk-reg-exp" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
                   Experience (Years)
                 </label>
                 <input
+                  id="wrk-reg-exp"
                   type="number"
                   min="0"
                   max="40"
                   value={experienceYears}
                   onChange={(e) => setExperienceYears(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
                 />
               </div>
             </div>
@@ -278,22 +283,24 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
             {/* Passwords */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                  Password <span className="text-[#D72645]">*</span>
+                <label htmlFor="wrk-reg-pass" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                  Password <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <input
+                    id="wrk-reg-pass"
                     type={showPassword ? 'text' : 'password'}
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min 4 characters"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent pr-10 shadow-2xs"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500 pr-10"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-2.5 text-[#7E9092] hover:text-[#202A2B] cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-2.5 text-zinc-400 hover:text-white cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -301,16 +308,17 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-[#202A2B] uppercase tracking-wider mb-1.5">
-                  Confirm Password <span className="text-[#D72645]">*</span>
+                <label htmlFor="wrk-reg-confirm" className="block text-xs font-bold text-zinc-300 uppercase tracking-wider mb-1.5">
+                  Confirm Password <span className="text-red-500">*</span>
                 </label>
                 <input
+                  id="wrk-reg-confirm"
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-type password"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DDE4E6] bg-white text-xs text-[#202A2B] focus:outline-none focus:ring-2 focus:ring-[#65D6B0] focus:border-transparent shadow-2xs"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-700 bg-[#18181D] text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500"
                 />
               </div>
             </div>
@@ -320,11 +328,11 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className={`w-full py-3.5 px-4 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white font-extrabold text-xs rounded-xl shadow-sm transition flex items-center justify-center gap-2 cursor-pointer border border-[#202A2B] ${
+                className={`w-full py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
                   loading ? 'opacity-70 cursor-not-allowed' : ''
                 }`}
               >
-                <Briefcase className="w-4 h-4 text-[#65D6B0]" />
+                <Briefcase className="w-4 h-4" />
                 <span>{loading ? 'Creating Worker Profile...' : 'Complete Worker Registration'}</span>
               </button>
             </div>
@@ -335,45 +343,52 @@ export const WorkerRegisterPage: React.FC<WorkerRegisterPageProps> = ({
 
         {/* Right Column: Information card */}
         <div className="lg:col-span-5 space-y-6">
-          <div className="bg-white rounded-3xl border border-[#DDE4E6] p-6 shadow-sm overflow-hidden">
+          <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-6 overflow-hidden">
             <div className="flex items-center gap-2.5 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-[#202A2B] text-[#65D6B0] flex items-center justify-center shadow-xs">
-                <Train className="w-5 h-5 font-bold" />
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600/20 to-red-600/20 border border-blue-500/45 text-blue-400 flex items-center justify-center">
+                <Train className="w-5 h-5" />
               </div>
               <div>
-                <span className="font-black text-lg text-[#202A2B] tracking-tight">VYOM RATH</span>
-                <p className="text-[10px] text-[#526365] font-medium">Gig Workforce Network</p>
+                <span className="font-black text-lg text-white tracking-tight"><span className="text-blue-400">VYOM</span> <span className="text-red-500">RATH</span></span>
+                <p className="text-[10px] text-zinc-400 font-medium">Gig Workforce Network</p>
               </div>
             </div>
 
-            <div className="rounded-2xl overflow-hidden mb-4 border border-[#DDE4E6]">
+            <div className="rounded-2xl overflow-hidden mb-4 border border-zinc-800">
               <img
                 src={trainJourneyImg}
+                onError={(e) => {
+                  const target = e.currentTarget;
+                  if (target.src !== '/images/rail_care_train_journey.jpg') {
+                    target.src = '/images/rail_care_train_journey.jpg';
+                  }
+                }}
                 alt="Train station platform"
-                className="w-full h-40 object-cover"
+                referrerPolicy="no-referrer"
+                className="w-full h-40 object-cover brightness-90"
               />
             </div>
 
-            <div className="space-y-3 text-xs text-[#526365]">
+            <div className="space-y-3 text-xs text-zinc-300">
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#1E6B52] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                 <span>Instant dispatch assignment upon passenger coach request.</span>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#1E6B52] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
                 <span>Live mutual radar helps you reach the passenger's exact berth.</span>
               </div>
               <div className="flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#1E6B52] shrink-0 mt-0.5" />
+                <CheckCircle2 className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
                 <span>Direct passenger feedback and verified service rating.</span>
               </div>
             </div>
 
-            <div className="mt-6 pt-4 border-t border-[#DDE4E6] text-center">
+            <div className="mt-6 pt-4 border-t border-zinc-800 text-center">
               <button
                 type="button"
                 onClick={() => onNavigate('worker-login')}
-                className="text-xs font-bold text-[#007D99] hover:underline cursor-pointer"
+                className="text-xs font-bold text-blue-400 hover:text-blue-300 hover:underline cursor-pointer"
               >
                 Already have an account? Sign In &rarr;
               </button>

@@ -20,15 +20,11 @@ import {
   Mic,
   MicOff,
   Image as ImageIcon,
-  Camera,
   UploadCloud,
   Volume2,
   Bot,
   Wand2,
-  Trash2,
-  ShieldCheck,
-  Zap,
-  Flame
+  Trash2
 } from 'lucide-react';
 
 interface RegisterComplaintProps {
@@ -38,6 +34,7 @@ interface RegisterComplaintProps {
   ) => Promise<Complaint> | Complaint;
   onNavigate: (view: ViewMode) => void;
   onSelectComplaint: (complaint: Complaint) => void;
+  onBack?: () => void;
 }
 
 const PRESET_TEMPLATES = [
@@ -84,6 +81,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
   onSubmitComplaint,
   onNavigate,
   onSelectComplaint,
+  onBack,
 }) => {
   const [trainNumber, setTrainNumber] = useState('');
   const [pnrNumber, setPnrNumber] = useState('');
@@ -433,46 +431,46 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
   if (submittedComplaint) {
     return (
       <div className="max-w-3xl mx-auto py-8 sm:py-12 px-4 sm:px-6">
-        <div className="bg-white rounded-3xl border border-[#DDE4E6] shadow-md p-6 sm:p-10 space-y-6">
+        <div className="bg-[#111114] rounded-3xl border border-zinc-800 shadow-2xl p-6 sm:p-10 space-y-6">
           
           {/* Success Header Badge */}
-          <div className="text-center space-y-3 pb-6 border-b border-[#DDE4E6]">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#DDF8EF] border border-[#65D6B0] text-[#1E6B52] flex items-center justify-center shadow-xs">
-              <CheckCircle2 className="w-9 h-9 text-[#1E6B52]" />
+          <div className="text-center space-y-3 pb-6 border-b border-zinc-800">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-950/60 border border-emerald-700/60 text-emerald-400 flex items-center justify-center shadow-xs">
+              <CheckCircle2 className="w-9 h-9 text-emerald-400" />
             </div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DDF8EF] text-[#1E6B52] text-xs font-black uppercase tracking-wider border border-[#65D6B0]/60">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-950/60 text-emerald-300 text-xs font-black uppercase tracking-wider border border-emerald-700/60">
               Grievance Registered Successfully
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-[#202A2B] tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
               Complaint Received &amp; Broadcasted
             </h1>
-            <p className="text-xs sm:text-sm text-[#526365] max-w-lg mx-auto">
+            <p className="text-xs sm:text-sm text-zinc-400 max-w-lg mx-auto">
               Your grievance has been logged into the Indian Railways central grievance registry. Control room officers and on-duty station supervisors have been notified.
             </p>
           </div>
 
           {/* Prominent Complaint ID Tracking Card */}
-          <div className="bg-[#F8FAFB] p-5 sm:p-6 rounded-2xl border-2 border-dashed border-[#65D6B0] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="bg-[#18181D] p-5 sm:p-6 rounded-2xl border-2 border-dashed border-red-600/60 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#526365] block mb-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-1">
                 Your Official Complaint Tracking ID
               </span>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-2xl sm:text-3xl font-black text-[#202A2B] tracking-wider">
+                <span className="font-mono tabular-nums text-2xl sm:text-3xl font-black text-white tracking-wider">
                   {submittedComplaint.complaintId}
                 </span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-black uppercase bg-[#FFECC7] text-[#915900] border border-[#FFD68A]">
+                <span className="px-2 py-0.5 rounded text-[11px] font-black uppercase bg-amber-950/70 text-amber-300 border border-amber-700/60">
                   {submittedComplaint.status}
                 </span>
               </div>
               {submittedComplaint.railMadadRef && (
-                <div className="mt-1">
-                  <span className="font-mono text-xs font-bold text-[#007D99] bg-[#D7F7FC] px-2 py-0.5 rounded border border-[#00B8D9]/40 inline-block">
+                <div className="mt-1.5">
+                  <span className="font-mono tabular-nums text-xs font-bold text-blue-300 bg-blue-950/60 px-2 py-0.5 rounded border border-blue-700/50 inline-block">
                     Linked RailMadad Ref: {submittedComplaint.railMadadRef}
                   </span>
                 </div>
               )}
-              <p className="text-[11px] text-[#526365] mt-1">
+              <p className="text-[11px] text-zinc-400 mt-1.5">
                 Save this tracking ID and RailMadad reference to follow live platform coordination and resolution.
               </p>
             </div>
@@ -480,16 +478,16 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
             <button
               type="button"
               onClick={() => handleCopyId(submittedComplaint.complaintId)}
-              className="px-4 py-2.5 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white rounded-xl text-xs font-black transition flex items-center gap-2 cursor-pointer shadow-xs border border-[#202A2B] shrink-0"
+              className="px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-black transition flex items-center gap-2 cursor-pointer shadow-sm shrink-0"
             >
               {copiedId ? (
                 <>
-                  <Check className="w-4 h-4 text-[#65D6B0]" />
+                  <Check className="w-4 h-4 text-white" />
                   <span>ID Copied to Clipboard!</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4 text-[#65D6B0]" />
+                  <Copy className="w-4 h-4 text-white" />
                   <span>Copy Tracking ID</span>
                 </>
               )}
@@ -498,69 +496,69 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
 
           {/* Grievance Summary Recap */}
           <div className="space-y-3 pt-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#202A2B] flex items-center gap-1.5">
-              <Train className="w-3.5 h-3.5 text-[#007D99]" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+              <Train className="w-3.5 h-3.5 text-blue-400" />
               <span>Grievance Summary</span>
             </h3>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#FFFDF5] p-4 rounded-2xl border border-[#FFD68A]/60">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-[#18181D] p-4 rounded-2xl border border-zinc-800">
               <div className="flex items-start gap-2">
-                <Train className="w-4 h-4 text-[#007D99] shrink-0 mt-0.5" />
+                <Train className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[#526365] block text-[11px]">Train Number / Name</span>
-                  <strong className="text-[#202A2B] font-bold">{submittedComplaint.trainNumber}</strong>
+                  <span className="text-zinc-400 block text-[11px]">Train Number / Name</span>
+                  <strong className="text-zinc-100 font-bold">{submittedComplaint.trainNumber}</strong>
                 </div>
               </div>
 
               {submittedComplaint.pnrNumber && (
                 <div className="flex items-start gap-2">
-                  <Hash className="w-4 h-4 text-[#007D99] shrink-0 mt-0.5" />
+                  <Hash className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[#526365] block text-[11px]">10-Digit PNR</span>
-                    <strong className="font-mono text-[#202A2B] font-bold">{submittedComplaint.pnrNumber}</strong>
+                    <span className="text-zinc-400 block text-[11px]">10-Digit PNR</span>
+                    <strong className="font-mono tabular-nums text-zinc-100 font-bold">{submittedComplaint.pnrNumber}</strong>
                   </div>
                 </div>
               )}
 
               <div className="flex items-start gap-2">
-                <Tag className="w-4 h-4 text-[#007D99] shrink-0 mt-0.5" />
+                <Tag className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[#526365] block text-[11px]">Grievance Category</span>
-                  <strong className="text-[#202A2B] font-bold">{submittedComplaint.category}</strong>
+                  <span className="text-zinc-400 block text-[11px]">Grievance Category</span>
+                  <strong className="text-zinc-100 font-bold">{submittedComplaint.category}</strong>
                 </div>
               </div>
 
               <div className="flex items-start gap-2">
-                <Calendar className="w-4 h-4 text-[#007D99] shrink-0 mt-0.5" />
+                <Calendar className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                 <div>
-                  <span className="text-[#526365] block text-[11px]">Journey Date</span>
-                  <strong className="text-[#202A2B] font-bold">{submittedComplaint.journeyDate}</strong>
+                  <span className="text-zinc-400 block text-[11px]">Journey Date</span>
+                  <strong className="text-zinc-100 font-bold tabular-nums">{submittedComplaint.journeyDate}</strong>
                 </div>
               </div>
 
               {submittedComplaint.location && (
                 <div className="flex items-start gap-2 sm:col-span-2">
-                  <MapPin className="w-4 h-4 text-[#007D99] shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
                   <div>
-                    <span className="text-[#526365] block text-[11px]">Coach / Berth / Location</span>
-                    <strong className="text-[#202A2B] font-bold">{submittedComplaint.location}</strong>
+                    <span className="text-zinc-400 block text-[11px]">Coach / Berth / Location</span>
+                    <strong className="text-zinc-100 font-bold">{submittedComplaint.location}</strong>
                   </div>
                 </div>
               )}
 
-              <div className="sm:col-span-2 pt-2 border-t border-[#FFD68A]/60">
-                <span className="text-[#526365] block text-[11px]">Subject</span>
-                <p className="text-[#202A2B] font-bold mt-0.5">{submittedComplaint.subject}</p>
+              <div className="sm:col-span-2 pt-2 border-t border-zinc-800">
+                <span className="text-zinc-400 block text-[11px]">Subject</span>
+                <p className="text-white font-bold mt-0.5">{submittedComplaint.subject}</p>
               </div>
             </div>
           </div>
 
           {/* Navigation Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-[#DDE4E6]">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-zinc-800">
             <button
               type="button"
               onClick={handleResetForm}
-              className="w-full sm:w-auto px-4 py-2.5 border border-[#DDE4E6] hover:bg-[#F8FAFB] text-[#202A2B] text-xs font-bold rounded-xl transition cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2.5 bg-[#18181D] border border-zinc-700 hover:border-zinc-500 hover:bg-zinc-800 text-zinc-200 text-xs font-bold rounded-xl transition cursor-pointer"
             >
               File Another Grievance
             </button>
@@ -569,7 +567,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
               <button
                 type="button"
                 onClick={() => onNavigate('user-dashboard')}
-                className="w-full sm:w-auto px-5 py-2.5 border border-[#202A2B] hover:bg-[#F8FAFB] text-[#202A2B] text-xs font-bold rounded-xl transition cursor-pointer"
+                className="w-full sm:w-auto px-5 py-2.5 bg-[#18181D] border border-zinc-700 hover:border-zinc-500 hover:bg-zinc-800 text-zinc-200 text-xs font-bold rounded-xl transition cursor-pointer"
               >
                 Back to My Dashboard
               </button>
@@ -580,7 +578,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                   onSelectComplaint(submittedComplaint);
                   onNavigate('complaint-details');
                 }}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#007D99] hover:bg-[#00B8D9] text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
+                className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <span>Track Complaint Live</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -599,41 +597,41 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
       {/* Back button */}
       <div className="mb-5">
         <button
-          onClick={() => onNavigate('user-dashboard')}
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#202A2B] hover:text-[#B94A3A] transition cursor-pointer"
+          onClick={onBack || (() => onNavigate('user-dashboard'))}
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-zinc-300 hover:text-blue-400 transition cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#B94A3A]" />
-          <span>Back to My Dashboard</span>
+          <ArrowLeft className="w-3.5 h-3.5 text-blue-400" />
+          <span>Back</span>
         </button>
       </div>
 
       {/* Main Form Container */}
-      <div className="bg-white rounded-3xl border border-[#DDE4E6] shadow-sm p-6 sm:p-10 space-y-6">
+      <div className="bg-[#111114] rounded-3xl border border-zinc-800 shadow-2xl p-6 sm:p-10 space-y-6">
         
         {/* Header */}
-        <div className="border-b border-[#DDE4E6] pb-6">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FFECC7] text-[#915900] text-[11px] font-extrabold uppercase tracking-wider mb-2 border border-[#FFD68A]">
+        <div className="border-b border-zinc-800 pb-6">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-950/60 text-red-400 text-[11px] font-extrabold uppercase tracking-wider mb-2 border border-red-800/60">
             OFFICIAL GRIEVANCE REGISTRATION
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-[#202A2B] tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
             Register a Complaint
           </h1>
-          <p className="text-xs text-[#526365] mt-1 font-normal">
+          <p className="text-xs text-zinc-400 mt-1 font-normal">
             Tell us about the issue you experienced during your railway journey.
           </p>
         </div>
 
         {/* AI Voice Assistant Trigger Banner */}
-        <div className="bg-[#202A2B] text-white p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-[#65D6B0]/40 shadow-xs">
+        <div className="bg-[#18181D] text-white p-5 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-blue-700/50 shadow-xs">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#65D6B0]/20 text-[#65D6B0] text-[10px] font-black uppercase tracking-wider border border-[#65D6B0]/40">
-              <Sparkles className="w-3 h-3 text-[#65D6B0]" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-950/70 text-blue-300 text-[10px] font-black uppercase tracking-wider border border-blue-700/50">
+              <Sparkles className="w-3 h-3 text-blue-400" />
               <span>Recommended Fast Path</span>
             </div>
             <h3 className="text-base font-black text-white flex items-center gap-2">
               <span>🎙️ Speak Directly to AI Railway Sahayak</span>
             </h3>
-            <p className="text-xs text-slate-300 max-w-md">
+            <p className="text-xs text-zinc-300 max-w-md">
               Talk naturally into your microphone. AI will classify the grievance, assess severity, and transmit it immediately to the Officer Control Room.
             </p>
           </div>
@@ -641,21 +639,21 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
           <button
             type="button"
             onClick={() => setIsVoiceAssistantOpen(true)}
-            className="w-full sm:w-auto px-5 py-2.5 bg-[#65D6B0] hover:bg-[#3EA684] text-[#202A2B] rounded-xl text-xs font-black shadow-xs transition flex items-center justify-center gap-2 cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black shadow-xs transition flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
-            <Mic className="w-4 h-4 text-[#202A2B] animate-pulse" />
+            <Mic className="w-4 h-4 text-white animate-pulse" />
             <span>Start Voice Conversation</span>
           </button>
         </div>
 
         {/* Quick Presets Bar */}
-        <div className="bg-[#FFFDF5] p-4 rounded-2xl border border-[#FFD68A]/60 space-y-2">
-          <div className="text-xs font-bold text-[#202A2B] flex items-center justify-between">
+        <div className="bg-[#18181D] p-4 rounded-2xl border border-zinc-800 space-y-2">
+          <div className="text-xs font-bold text-zinc-200 flex items-center justify-between gap-2 flex-wrap">
             <span className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#007D99]" /> Common Grievance Incident Templates
+              <Sparkles className="w-3.5 h-3.5 text-red-500" /> Common Grievance Incident Templates
             </span>
             {presetNotice && (
-              <span className="text-[11px] text-[#1E6B52] font-semibold flex items-center gap-1">
+              <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
                 <Check className="w-3 h-3" /> {presetNotice}
               </span>
             )}
@@ -666,7 +664,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 key={idx}
                 type="button"
                 onClick={() => applyPreset(tmpl)}
-                className="px-3 py-1.5 bg-white hover:bg-[#FFFDF5] text-[#202A2B] border border-[#DDE4E6] rounded-xl text-xs font-semibold shadow-2xs transition cursor-pointer"
+                className="px-3 py-1.5 bg-[#111114] hover:bg-[#1F1215] hover:border-red-600/60 text-zinc-200 border border-zinc-700 rounded-xl text-xs font-semibold transition cursor-pointer"
               >
                 {tmpl.label}
               </button>
@@ -676,22 +674,22 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
 
         {/* Error Notification */}
         {error && (
-          <div className="p-3.5 rounded-xl bg-[#FBE0E6] border border-[#D72645]/40 text-xs text-[#92182D] flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#D72645]" />
+          <div className="p-3.5 rounded-xl bg-red-950/60 border border-red-700/60 text-xs text-red-200 flex items-start gap-2.5">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-400" />
             <div className="space-y-1">
               <span className="font-semibold">{error}</span>
-              <p className="text-[11px] text-[#92182D]/80">Please check the required fields and submit again.</p>
+              <p className="text-[11px] text-red-300/80">Please check the required fields and submit again.</p>
             </div>
           </div>
         )}
 
         {/* Submitting Progress Indicator */}
         {submitting && (
-          <div className="p-4 rounded-2xl bg-[#D7F7FC] border border-[#00B8D9]/40 text-xs text-[#007D99] flex items-center gap-3">
-            <RefreshCw className="w-4 h-4 animate-spin text-[#007D99] shrink-0" />
+          <div className="p-4 rounded-2xl bg-[#1A080A] border border-red-700/50 text-xs text-red-200 flex items-center gap-3">
+            <RefreshCw className="w-4 h-4 animate-spin text-red-400 shrink-0" />
             <div>
-              <span className="font-black text-[#202A2B]">Submitting Railway Grievance to Control Room...</span>
-              <p className="text-[11px] text-[#526365]">Assigning official reference ID and broadcasting to coach inspection sahayaks.</p>
+              <span className="font-black text-white">Submitting Railway Grievance to Control Room...</span>
+              <p className="text-[11px] text-zinc-400">Assigning official reference ID and broadcasting to coach inspection sahayaks.</p>
             </div>
           </div>
         )}
@@ -700,32 +698,32 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
         <form onSubmit={handleSubmit} className="space-y-5">
           
           {/* Passenger Information Banner */}
-          <div className="p-4 bg-[#FFFDF5] rounded-2xl border border-[#FFD68A]/60 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-4 bg-[#18181D] rounded-2xl border border-zinc-800 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[#526365]">Complainant:</span>{' '}
-              <strong className="text-[#202A2B] font-bold">{currentUser.fullName}</strong>
+              <span className="text-zinc-400">Complainant:</span>{' '}
+              <strong className="text-white font-bold">{currentUser.fullName}</strong>
             </div>
-            <div className="text-[#526365]">
-              Email: <span className="font-mono text-[#202A2B] font-semibold">{currentUser.email}</span> · Mobile:{' '}
-              <span className="font-mono text-[#202A2B] font-semibold">{currentUser.mobile}</span>
+            <div className="text-zinc-400">
+              Email: <span className="font-mono text-zinc-200 font-semibold">{currentUser.email}</span> · Mobile:{' '}
+              <span className="font-mono tabular-nums text-zinc-200 font-semibold">{currentUser.mobile}</span>
             </div>
           </div>
 
           {/* AI SMART ASSISTANT: MULTIMODAL IMAGE & VOICE COMPLAINT */}
-          <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#F0FBF7] via-[#F8FAFB] to-[#F0FAFD] border-2 border-[#65D6B0]/60 space-y-4 shadow-2xs">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#DDE4E6] pb-3">
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#18181D] border border-blue-700/50 space-y-4 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-[#202A2B] text-[#65D6B0] flex items-center justify-center shadow-xs">
+                <div className="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-xs shrink-0">
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-black text-[#202A2B]">AI Smart Grievance Assistant</h3>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-[#65D6B0]/20 text-[#1E6B52] border border-[#65D6B0]/40 flex items-center gap-1">
-                      <Sparkles className="w-2.5 h-2.5 text-[#1E6B52]" /> Gemini Vision &amp; Voice
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-sm font-black text-white">AI Smart Grievance Assistant</h3>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-950/70 text-blue-300 border border-blue-700/50 flex items-center gap-1">
+                      <Sparkles className="w-2.5 h-2.5 text-blue-400" /> Gemini Vision &amp; Voice
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#526365]">
+                  <p className="text-[11px] text-zinc-400">
                     Upload an incident photo or speak your grievance. Railway AI will analyze the evidence and auto-fill the complaint.
                   </p>
                 </div>
@@ -736,37 +734,43 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 type="button"
                 onClick={handleAnalyzeWithAI}
                 disabled={isAnalyzingAI || (!uploadedImageBase64 && !voiceAudioBase64 && !description)}
-                className={`px-4 py-2 bg-[#202A2B] hover:bg-[#202A2B]/90 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-xs border border-[#202A2B] shrink-0 ${
+                className={`px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-black transition flex items-center justify-center gap-2 cursor-pointer shadow-xs shrink-0 ${
                   isAnalyzingAI || (!uploadedImageBase64 && !voiceAudioBase64 && !description)
-                    ? 'opacity-60 cursor-not-allowed'
-                    : 'hover:scale-[1.02]'
+                    ? 'opacity-50 cursor-not-allowed'
+                    : ''
                 }`}
               >
                 {isAnalyzingAI ? (
                   <>
-                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#65D6B0]" />
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-white" />
                     <span>Analyzing with Gemini AI...</span>
                   </>
                 ) : (
                   <>
-                    <Wand2 className="w-3.5 h-3.5 text-[#65D6B0]" />
+                    <Wand2 className="w-3.5 h-3.5 text-white" />
                     <span>Auto-Fill with AI</span>
                   </>
                 )}
               </button>
             </div>
 
+            {aiSuccessBadge && (
+              <div className="p-2.5 rounded-xl bg-emerald-950/50 border border-emerald-700/50 text-[11px] font-bold text-emerald-300">
+                {aiSuccessBadge}
+              </div>
+            )}
+
             {/* Evidence Inputs Grid: Image Upload & Voice Recorder */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               
               {/* Box 1: Image Upload */}
-              <div className="p-4 bg-white rounded-xl border border-[#DDE4E6] space-y-3">
+              <div className="p-4 bg-[#111114] rounded-xl border border-zinc-800 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#202A2B] flex items-center gap-1.5">
-                    <ImageIcon className="w-3.5 h-3.5 text-[#007D99]" />
+                  <span className="text-xs font-bold text-zinc-100 flex items-center gap-1.5">
+                    <ImageIcon className="w-3.5 h-3.5 text-blue-400" />
                     Incident Photo Evidence
                   </span>
-                  <span className="text-[10px] text-[#526365]">PNG, JPG, WebP</span>
+                  <span className="text-[10px] text-zinc-400">PNG, JPG, WebP</span>
                 </div>
 
                 <input
@@ -779,18 +783,18 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 />
 
                 {uploadedImageBase64 ? (
-                  <div className="relative rounded-xl overflow-hidden border border-[#DDE4E6] bg-[#F8FAFB]">
+                  <div className="relative rounded-xl overflow-hidden border border-zinc-700 bg-[#18181D]">
                     <img
                       src={uploadedImageBase64}
                       alt="Incident Evidence"
                       className="w-full h-32 object-cover"
                     />
-                    <div className="absolute inset-x-0 bottom-0 bg-[#202A2B]/80 text-white p-2 text-[10px] flex items-center justify-between backdrop-blur-xs">
+                    <div className="absolute inset-x-0 bottom-0 bg-black/80 text-white p-2 text-[10px] flex items-center justify-between backdrop-blur-xs">
                       <span className="truncate max-w-[180px] font-medium">{imageFileName || 'Uploaded Photo'}</span>
                       <button
                         type="button"
                         onClick={handleRemoveImage}
-                        className="text-red-300 hover:text-red-100 p-1 cursor-pointer"
+                        className="text-red-400 hover:text-red-200 p-1 cursor-pointer"
                         title="Remove image"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -801,40 +805,40 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full py-6 border-2 border-dashed border-[#DDE4E6] hover:border-[#007D99] rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-center hover:bg-[#F8FAFB] cursor-pointer"
+                    className="w-full py-6 border-2 border-dashed border-zinc-700 hover:border-blue-500 rounded-xl flex flex-col items-center justify-center gap-1.5 transition text-center hover:bg-[#18181D] cursor-pointer"
                   >
-                    <UploadCloud className="w-6 h-6 text-[#7E9092]" />
-                    <span className="text-xs font-bold text-[#202A2B]">Upload or Snap Photo</span>
-                    <span className="text-[10px] text-[#526365]">Unclean coach, leaking tap, broken AC, food</span>
+                    <UploadCloud className="w-6 h-6 text-blue-400" />
+                    <span className="text-xs font-bold text-zinc-100">Upload or Snap Photo</span>
+                    <span className="text-[10px] text-zinc-400">Unclean coach, leaking tap, broken AC, food</span>
                   </button>
                 )}
               </div>
 
               {/* Box 2: Voice Complaint Recorder */}
-              <div className="p-4 bg-white rounded-xl border border-[#DDE4E6] space-y-3">
+              <div className="p-4 bg-[#111114] rounded-xl border border-zinc-800 space-y-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#202A2B] flex items-center gap-1.5">
-                    <Mic className="w-3.5 h-3.5 text-[#B94A3A]" />
+                  <span className="text-xs font-bold text-zinc-100 flex items-center gap-1.5">
+                    <Mic className="w-3.5 h-3.5 text-red-500" />
                     Voice Complaint Note
                   </span>
                   {isRecording && (
-                    <span className="flex items-center gap-1 text-[10px] font-black text-red-600 animate-pulse">
-                      <span className="w-2 h-2 rounded-full bg-red-600" />
+                    <span className="flex items-center gap-1 text-[10px] font-black text-red-400 animate-pulse tabular-nums">
+                      <span className="w-2 h-2 rounded-full bg-red-500" />
                       REC 00:{recordingSeconds < 10 ? `0${recordingSeconds}` : recordingSeconds}s
                     </span>
                   )}
                 </div>
 
                 {isRecording ? (
-                  <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-center space-y-2">
+                  <div className="p-4 rounded-xl bg-red-950/50 border border-red-700/60 text-center space-y-2">
                     <div className="w-12 h-12 mx-auto rounded-full bg-red-600 text-white flex items-center justify-center animate-pulse shadow-md">
                       <Mic className="w-6 h-6" />
                     </div>
-                    <p className="text-xs font-bold text-red-900">
+                    <p className="text-xs font-bold text-red-200">
                       Listening... Speak your complaint clearly
                     </p>
                     {liveTranscript && (
-                      <p className="text-[11px] text-[#526365] italic max-h-12 overflow-y-auto bg-white p-2 rounded-lg border border-red-200">
+                      <p className="text-[11px] text-zinc-200 italic max-h-12 overflow-y-auto bg-[#111114] p-2 rounded-lg border border-red-800/50">
                         "{liveTranscript}"
                       </p>
                     )}
@@ -848,22 +852,22 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                     </button>
                   </div>
                 ) : voiceAudioUrl ? (
-                  <div className="space-y-2 p-2 rounded-xl bg-[#F8FAFB] border border-[#DDE4E6]">
+                  <div className="space-y-2 p-2.5 rounded-xl bg-[#18181D] border border-zinc-700">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#202A2B] flex items-center gap-1">
-                        <Volume2 className="w-3.5 h-3.5 text-[#1E6B52]" /> Voice Note Recorded
+                      <span className="font-bold text-zinc-100 flex items-center gap-1">
+                        <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> Voice Note Recorded
                       </span>
                       <button
                         type="button"
                         onClick={handleRemoveVoice}
-                        className="text-red-500 hover:text-red-700 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
+                        className="text-red-400 hover:text-red-300 text-[10px] font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" /> Remove
                       </button>
                     </div>
                     <audio src={voiceAudioUrl} controls className="w-full h-8" />
                     {liveTranscript && (
-                      <p className="text-[10px] text-[#526365] bg-white p-1.5 rounded border border-[#DDE4E6] italic">
+                      <p className="text-[10px] text-zinc-300 bg-[#111114] p-1.5 rounded border border-zinc-800 italic">
                         <strong>Transcript:</strong> "{liveTranscript}"
                       </p>
                     )}
@@ -873,14 +877,14 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                     <button
                       type="button"
                       onClick={startVoiceRecording}
-                      className="w-12 h-12 mx-auto rounded-full bg-[#B94A3A] hover:bg-[#B94A3A]/90 text-white flex items-center justify-center transition shadow-xs hover:scale-105 cursor-pointer"
+                      className="w-12 h-12 mx-auto rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center transition shadow-xs hover:scale-105 cursor-pointer"
                       title="Start voice recording"
                     >
                       <Mic className="w-6 h-6" />
                     </button>
                     <div>
-                      <span className="text-xs font-bold text-[#202A2B] block">Tap Mic to Record</span>
-                      <span className="text-[10px] text-[#526365]">Explain issue in Hindi, English, or regional language</span>
+                      <span className="text-xs font-bold text-zinc-100 block">Tap Mic to Record</span>
+                      <span className="text-[10px] text-zinc-400">Explain issue in Hindi, English, or regional language</span>
                     </div>
                   </div>
                 )}
@@ -890,50 +894,50 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
 
             {/* AI Analysis Result Showcase */}
             {aiAnalysis && (
-              <div className="p-4 rounded-xl bg-white border border-[#65D6B0] space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDE4E6] pb-2">
+              <div className="p-4 rounded-xl bg-[#111114] border border-blue-600/50 space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800 pb-2">
                   <div className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#1E6B52]" />
-                    <span className="text-xs font-black text-[#202A2B]">Gemini AI Analysis &amp; Routing Recommendation</span>
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span className="text-xs font-black text-white">Gemini AI Analysis &amp; Routing Recommendation</span>
                   </div>
                   {aiAnalysis.confidence && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#DDF8EF] text-[#1E6B52] border border-[#65D6B0]/40">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-700/50 tabular-nums">
                       Confidence: {aiAnalysis.confidence}
                     </span>
                   )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs pt-1">
-                  <div className="p-2 rounded-lg bg-[#F8FAFB] border border-[#DDE4E6]">
-                    <span className="text-[10px] text-[#526365] block">Detected Category</span>
-                    <strong className="text-[#202A2B] font-bold">{aiAnalysis.category}</strong>
+                  <div className="p-2 rounded-lg bg-[#18181D] border border-zinc-800">
+                    <span className="text-[10px] text-zinc-400 block">Detected Category</span>
+                    <strong className="text-white font-bold">{aiAnalysis.category}</strong>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#F8FAFB] border border-[#DDE4E6]">
-                    <span className="text-[10px] text-[#526365] block">Assessed Severity</span>
+                  <div className="p-2 rounded-lg bg-[#18181D] border border-zinc-800">
+                    <span className="text-[10px] text-zinc-400 block">Assessed Severity</span>
                     <strong className={`font-bold ${
-                      aiAnalysis.severity === 'Urgent' ? 'text-red-600' : aiAnalysis.severity === 'High' ? 'text-amber-600' : 'text-[#202A2B]'
+                      aiAnalysis.severity === 'Urgent' ? 'text-red-400' : aiAnalysis.severity === 'High' ? 'text-amber-400' : 'text-zinc-100'
                     }`}>
                       {aiAnalysis.severity}
                     </strong>
                   </div>
-                  <div className="p-2 rounded-lg bg-[#DDF8EF] border border-[#65D6B0]/40">
-                    <span className="text-[10px] text-[#1E6B52] block font-semibold">Recommended Specialist</span>
-                    <strong className="text-[#1E6B52] font-black">{aiAnalysis.recommendedRole}</strong>
+                  <div className="p-2 rounded-lg bg-blue-950/40 border border-blue-800/50">
+                    <span className="text-[10px] text-blue-300 block font-semibold">Recommended Specialist</span>
+                    <strong className="text-white font-black">{aiAnalysis.recommendedRole}</strong>
                   </div>
                 </div>
 
                 {Array.isArray(aiAnalysis.detectedIssues) && aiAnalysis.detectedIssues.length > 0 && (
                   <div className="flex flex-wrap items-center gap-1.5 pt-1 text-[11px]">
-                    <span className="text-[#526365] font-semibold">Detected Issues:</span>
+                    <span className="text-zinc-400 font-semibold">Detected Issues:</span>
                     {aiAnalysis.detectedIssues.map((issue, idx) => (
-                      <span key={idx} className="px-2 py-0.5 rounded-md bg-[#FFFDF5] border border-[#FFD68A] text-[#915900] text-[10px] font-bold">
+                      <span key={idx} className="px-2 py-0.5 rounded-md bg-amber-950/50 border border-amber-700/50 text-amber-300 text-[10px] font-bold">
                         {issue}
                       </span>
                     ))}
                   </div>
                 )}
 
-                <p className="text-[11px] text-[#1E6B52] font-semibold pt-1">
+                <p className="text-[11px] text-emerald-400 font-semibold pt-1">
                   ✓ Form fields below have been automatically populated! You can review or edit before submitting.
                 </p>
               </div>
@@ -943,8 +947,8 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
           {/* Train Number & PNR */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="complaint-train-number" className="block text-xs font-bold text-[#202A2B] mb-1.5">
-                Train Number or Name <span className="text-[#D72645]">*</span>
+              <label htmlFor="complaint-train-number" className="block text-xs font-bold text-zinc-200 mb-1.5">
+                Train Number or Name <span className="text-red-500">*</span>
               </label>
               <input
                 id="complaint-train-number"
@@ -953,14 +957,14 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 value={trainNumber}
                 onChange={(e) => setTrainNumber(e.target.value)}
                 placeholder="e.g. 12951 / Mumbai Rajdhani"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 placeholder:text-zinc-500 disabled:opacity-60"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="complaint-pnr-number" className="block text-xs font-bold text-[#202A2B] mb-1.5">
-                PNR Number <span className="text-[#526365] font-normal">(10 digits, optional)</span>
+              <label htmlFor="complaint-pnr-number" className="block text-xs font-bold text-zinc-200 mb-1.5">
+                PNR Number <span className="text-zinc-400 font-normal">(10 digits, optional)</span>
               </label>
               <input
                 id="complaint-pnr-number"
@@ -970,7 +974,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 onChange={(e) => setPnrNumber(e.target.value)}
                 placeholder="e.g. 2458901234"
                 maxLength={10}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 placeholder:text-zinc-500 font-mono tabular-nums disabled:opacity-60"
               />
             </div>
           </div>
@@ -978,8 +982,8 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
           {/* Journey Date & Category */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="complaint-journey-date" className="block text-xs font-bold text-[#202A2B] mb-1.5">
-                Journey Date <span className="text-[#D72645]">*</span>
+              <label htmlFor="complaint-journey-date" className="block text-xs font-bold text-zinc-200 mb-1.5">
+                Journey Date <span className="text-red-500">*</span>
               </label>
               <input
                 id="complaint-journey-date"
@@ -987,18 +991,18 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 disabled={submitting}
                 value={journeyDate}
                 onChange={(e) => setJourneyDate(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 disabled:opacity-60"
                 required
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="complaint-category" className="block text-xs font-bold text-[#202A2B]">
-                  Grievance Category <span className="text-[#D72645]">*</span>
+                <label htmlFor="complaint-category" className="block text-xs font-bold text-zinc-200">
+                  Grievance Category <span className="text-red-500">*</span>
                 </label>
                 {aiAnalysis?.recommendedRole && (
-                  <span className="text-[10px] font-bold text-[#1E6B52] bg-[#DDF8EF] px-1.5 py-0.5 rounded border border-[#65D6B0]/40">
+                  <span className="text-[10px] font-bold text-blue-300 bg-blue-950/60 px-1.5 py-0.5 rounded border border-blue-700/50">
                     Routing: {aiAnalysis.recommendedRole}
                   </span>
                 )}
@@ -1008,7 +1012,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 disabled={submitting}
                 value={category}
                 onChange={(e) => setCategory(e.target.value as ComplaintCategory)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 disabled:opacity-60"
                 required
               >
                 {ALLOWED_CATEGORIES.map((cat) => (
@@ -1023,7 +1027,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
           {/* Severity & Coach / Location */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="complaint-severity" className="block text-xs font-bold text-[#202A2B] mb-1.5">
+              <label htmlFor="complaint-severity" className="block text-xs font-bold text-zinc-200 mb-1.5">
                 Priority / Severity Level
               </label>
               <select
@@ -1031,7 +1035,7 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 disabled={submitting}
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60 font-semibold"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 disabled:opacity-60 font-semibold"
               >
                 <option value="Urgent">🚨 Urgent - Safety / Medical / High Impact</option>
                 <option value="High">⚡ High - AC Breakdown / Washroom Leak</option>
@@ -1041,8 +1045,8 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
             </div>
 
             <div>
-              <label htmlFor="complaint-coach-location" className="block text-xs font-bold text-[#202A2B] mb-1.5">
-                Coach &amp; Berth or Station Location <span className="text-[#526365] font-normal">(Optional)</span>
+              <label htmlFor="complaint-coach-location" className="block text-xs font-bold text-zinc-200 mb-1.5">
+                Coach &amp; Berth or Station Location <span className="text-zinc-400 font-normal">(Optional)</span>
               </label>
               <input
                 id="complaint-coach-location"
@@ -1051,15 +1055,15 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
                 value={location}
                 onChange={(e) => setLocation(e.target.value)}
                 placeholder="e.g. Coach B3, Berth 24 or Platform 2"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 placeholder:text-zinc-500 disabled:opacity-60"
               />
             </div>
           </div>
 
           {/* Subject */}
           <div>
-            <label htmlFor="complaint-subject" className="block text-xs font-bold text-[#202A2B] mb-1.5">
-              Grievance Subject <span className="text-[#D72645]">*</span>
+            <label htmlFor="complaint-subject" className="block text-xs font-bold text-zinc-200 mb-1.5">
+              Grievance Subject <span className="text-red-500">*</span>
             </label>
             <input
               id="complaint-subject"
@@ -1068,15 +1072,15 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
               placeholder="Brief summary of the issue"
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 placeholder:text-zinc-500 disabled:opacity-60"
               required
             />
           </div>
 
           {/* Description */}
           <div>
-            <label htmlFor="complaint-description" className="block text-xs font-bold text-[#202A2B] mb-1.5">
-              Detailed Description <span className="text-[#D72645]">*</span>
+            <label htmlFor="complaint-description" className="block text-xs font-bold text-zinc-200 mb-1.5">
+              Detailed Description <span className="text-red-500">*</span>
             </label>
             <textarea
               id="complaint-description"
@@ -1085,25 +1089,25 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Provide complete details including time, specific location, or staff involved..."
-              className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#DDE4E6] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#007D99] transition text-[#202A2B] disabled:opacity-60"
+              className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 transition text-zinc-100 placeholder:text-zinc-500 disabled:opacity-60"
               required
             />
           </div>
 
           {/* Submission Bar */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#DDE4E6]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-800">
             <button
               type="button"
               disabled={submitting}
               onClick={() => onNavigate('user-dashboard')}
-              className="px-5 py-2.5 border border-[#DDE4E6] hover:bg-[#F8FAFB] text-[#202A2B] text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 bg-[#18181D] border border-zinc-700 hover:border-zinc-500 hover:bg-zinc-800 text-zinc-200 text-xs font-bold rounded-xl transition cursor-pointer disabled:opacity-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className={`px-6 py-3 bg-[#007D99] hover:bg-[#00B8D9] text-white font-black text-xs rounded-xl shadow-xs transition-all border border-[#007D99] flex items-center gap-2 cursor-pointer ${
+              className={`px-6 py-3 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-xl shadow-xs transition-all flex items-center gap-2 cursor-pointer ${
                 submitting ? 'opacity-70 cursor-not-allowed' : ''
               }`}
             >
@@ -1141,4 +1145,3 @@ export const RegisterComplaint: React.FC<RegisterComplaintProps> = ({
     </div>
   );
 };
-
