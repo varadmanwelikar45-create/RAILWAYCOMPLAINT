@@ -52,37 +52,37 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#070709] flex items-center justify-center p-4">
-          <div className="bg-[#111114] rounded-3xl border border-zinc-800 p-6 sm:p-8 max-w-md w-full text-center">
-            <div className="w-14 h-14 bg-red-950/60 text-red-400 border border-red-800/60 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <AlertTriangle className="w-7 h-7 text-red-500" />
+        <div className="min-h-screen bg-gradient-to-br from-sky-50 via-white to-blue-50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl p-6 sm:p-8 max-w-md w-full text-center">
+            <div className="w-14 h-14 bg-orange-50 text-orange-600 border border-orange-200 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <AlertTriangle className="w-7 h-7 text-orange-600" />
             </div>
-            <h2 className="text-xl font-black text-white mb-2 tracking-tight">
-              Application State Recovered
+            <h2 className="text-xl font-black text-slate-900 mb-2 tracking-tight">
+              Interface Recovered
             </h2>
-            <p className="text-xs text-zinc-400 mb-6 leading-relaxed">
-              VYOM RATH encountered an unexpected interface state. Click below to continue smoothly or return to the role selection portal.
+            <p className="text-xs text-slate-600 mb-6 leading-relaxed">
+              VYOM RATH encountered an unexpected state. Reload below to return smoothly.
             </p>
             <div className="space-y-2.5">
               <button
                 onClick={this.handleReset}
-                className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-black rounded-xl transition flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
-                <span>Reload Application</span>
+                <span>Reload Portal</span>
               </button>
               <button
                 onClick={this.handleGoHome}
-                className="w-full py-2.5 px-4 bg-[#18181D] hover:bg-[#141A29] text-zinc-100 text-xs font-bold rounded-xl transition cursor-pointer border border-zinc-800 hover:border-blue-500/60 flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 bg-slate-50 hover:bg-blue-50 text-slate-900 text-xs font-bold rounded-xl transition cursor-pointer border border-slate-200 hover:border-blue-300 flex items-center justify-center gap-2"
               >
-                <Home className="w-3.5 h-3.5 text-blue-400" />
-                <span>Return to Role Selection</span>
+                <Home className="w-3.5 h-3.5 text-blue-600" />
+                <span>Return Home</span>
               </button>
               <button
                 onClick={this.handleClearAll}
-                className="w-full py-2 px-4 bg-transparent hover:bg-[#18181D] text-zinc-400 text-[11px] font-semibold rounded-xl transition cursor-pointer border border-zinc-800"
+                className="w-full py-2 px-4 bg-white hover:bg-slate-50 text-slate-500 text-[11px] font-semibold rounded-xl transition cursor-pointer border border-slate-200"
               >
-                Clear Local Cache &amp; Reset
+                Clear Cache &amp; Reset
               </button>
             </div>
           </div>

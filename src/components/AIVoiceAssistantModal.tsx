@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Mic, 
-  MicOff, 
-  Volume2, 
-  Sparkles, 
-  CheckCircle2, 
-  AlertCircle, 
-  X, 
-  Bot, 
-  Radio, 
+import {
+  Mic,
+  MicOff,
+  Volume2,
+  Sparkles,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  Bot,
+  Radio,
   Send,
   Train,
   Check,
   RefreshCw,
-  Clock
+  Clock,
 } from 'lucide-react';
 import { Complaint, ComplaintCategory, AIComplaintAnalysis, User } from '../types';
 
@@ -30,28 +30,28 @@ interface AIVoiceAssistantModalProps {
 const VOICE_SCENARIOS = [
   {
     title: '💧 Washroom Leakage',
-    spokenText: 'I am on train 12951 in coach B3 berth 24. The washroom flush is leaking water and spreading across the floor. Please send a plumber urgently.',
+    spokenText: 'I am on train 12951 in coach B3 berth 24. The washroom flush is leaking water across the floor. Please send a plumber.',
     train: '12951 / Mumbai Rajdhani',
-    coach: 'Coach B3, Berth 24'
+    coach: 'Coach B3, Berth 24',
   },
   {
     title: '⚡ AC & Charging Socket',
-    spokenText: 'I am in Coach C2 berth 18 on train 22436 Vande Bharat. The AC is not cooling and the mobile charging socket is not working.',
+    spokenText: 'I am in Coach C2 berth 18 on train 22436 Vande Bharat. The AC is not cooling and charging socket is dead.',
     train: '22436 / Vande Bharat',
-    coach: 'Coach C2, Berth 18'
+    coach: 'Coach C2, Berth 18',
   },
   {
     title: '🍱 Food Quality Defect',
-    spokenText: 'I am on train 12002 Bhopal Shatabdi in coach C4 seat 12. The dinner packet served by pantry was cold and unsealed.',
+    spokenText: 'I am on train 12002 Bhopal Shatabdi in coach C4 seat 12. Dinner served by pantry was cold and unsealed.',
     train: '12002 / Bhopal Shatabdi',
-    coach: 'Coach C4, Seat 12'
+    coach: 'Coach C4, Seat 12',
   },
   {
     title: '🧹 Coach Housekeeping',
-    spokenText: 'I am in Coach S4 berth 52 on train 12259. There is food spilled near the door and the dustbin is overflowing. Need housekeeping sahayak.',
+    spokenText: 'I am in Coach S4 berth 52 on train 12259. Dustbin is overflowing and corridor needs cleaning.',
     train: '12259 / Sealdah Duronto',
-    coach: 'Coach S4, Berth 52'
-  }
+    coach: 'Coach S4, Berth 52',
+  },
 ];
 
 export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
@@ -110,7 +110,6 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Speak AI response using Web Speech Synthesis
   const speakAIResponse = (text: string) => {
     if (!('speechSynthesis' in window)) return;
     try {
@@ -124,12 +123,10 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
       utterance.onerror = () => setIsSpeakingBack(false);
       window.speechSynthesis.speak(utterance);
     } catch (e) {
-      console.warn('Speech synthesis error:', e);
       setIsSpeakingBack(false);
     }
   };
 
-  // Start listening to voice input (dual: Web Speech API + MediaRecorder audio capture)
   const handleStartListening = async () => {
     setErrorMessage(null);
     setMicStatusNote(null);
@@ -145,7 +142,6 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
     let startedAnyCapture = false;
 
-    // 1. Capture raw microphone audio via MediaRecorder so Gemini can analyze audio directly
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && typeof MediaRecorder !== 'undefined') {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -189,11 +185,10 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
         recorder.start(250);
         startedAnyCapture = true;
       } catch (micErr) {
-        console.warn('MediaRecorder microphone access warning:', micErr);
+        console.warn('MediaRecorder warning:', micErr);
       }
     }
 
-    // 2. Also start browser SpeechRecognition for live visual transcript when available
     const SpeechRecognition =
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
@@ -214,13 +209,12 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
         };
 
         recognition.onerror = (e: any) => {
-          console.warn('Speech recognition warning:', e.error);
           if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
             if (!startedAnyCapture) {
-              setMicStatusNote('Microphone permission denied. Type your grievance below or pick a quick scenario.');
+              setMicStatusNote('Microphone permission denied. Type below or pick a quick scenario.');
             }
           } else if (startedAnyCapture) {
-            setMicStatusNote('Live caption unavailable — recording audio directly for Gemini AI.');
+            setMicStatusNote('Recording audio directly for AI processing.');
           }
         };
 
@@ -233,7 +227,7 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
     }
 
     if (!startedAnyCapture) {
-      setMicStatusNote('Microphone unavailable in this browser context. Type your issue below or pick a quick scenario.');
+      setMicStatusNote('Microphone unavailable. Type your issue below or pick a quick scenario.');
     }
 
     setIsListening(true);
@@ -285,7 +279,6 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
     onComplaintCreated?.(created);
   };
 
-  // Stop listening and analyze
   const handleStopListeningAndProcess = async (textOverride?: string) => {
     if (timerRef.current) {
       clearInterval(timerRef.current);
@@ -312,7 +305,7 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
     const spokenText = (textOverride ?? speechTranscriptRef.current).trim();
     if (!spokenText && !capturedAudio) {
-      setErrorMessage('No voice audio or text detected. Please speak into your microphone, type below, or pick a quick scenario.');
+      setErrorMessage('No voice audio or text detected. Speak, type below, or pick a scenario.');
       return;
     }
 
@@ -324,7 +317,6 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
     const timeoutId = setTimeout(() => controller.abort(), 30000);
 
     try {
-      // 1. Analyze with Gemini API via Express backend
       const res = await fetch('/api/analyze-complaint', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -349,8 +341,8 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
         const serverMsg =
           data?.message ||
           (res.status === 504
-            ? 'AI server timed out. Please try again or submit directly.'
-            : 'Railway AI analysis could not complete right now.');
+            ? 'AI server timed out. Try again or submit directly.'
+            : 'AI analysis could not complete right now.');
         setErrorMessage(serverMsg);
         setCanSubmitDirectFallback(Boolean(spokenText || capturedAudio));
         return;
@@ -364,19 +356,17 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
 
       setAiAnalysisResult(analysis);
 
-      // AI Spoken Response
-      const aiReply = `Grievance understood: ${analysis.subject}. I have classified this as ${analysis.severity} priority and immediately transmitted it to the Railway Divisional Officer Control Room for approval.`;
+      const aiReply = `Grievance understood: ${analysis.subject}. Classified as ${analysis.severity} priority and transmitted to Officer Control.`;
       setAiResponseText(aiReply);
       speakAIResponse(aiReply);
 
-      // 2. Register complaint to Officer Control Center
       await registerComplaintRecord(effectiveSpoken, analysis, !textOverride ? capturedAudio : null);
     } catch (err: any) {
       console.error('Error processing voice complaint:', err);
       if (err?.name === 'AbortError') {
-        setErrorMessage('AI analysis request timed out. Please try again or submit your complaint directly.');
+        setErrorMessage('AI analysis timed out. Try again or submit directly.');
       } else {
-        setErrorMessage('Unable to reach the Railway AI server right now. You can retry or submit your complaint directly below.');
+        setErrorMessage('Unable to reach Railway AI server. You can submit directly below.');
       }
       setCanSubmitDirectFallback(Boolean(spokenText || capturedAudio));
     } finally {
@@ -385,12 +375,11 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
     }
   };
 
-  // Direct submission if AI endpoint fails so passenger is never blocked
   const handleDirectSubmitWithoutAI = async () => {
     const spokenText = speechTranscriptRef.current.trim();
     const audioData = voiceAudioBase64Ref.current;
     if (!spokenText && !audioData) return;
-    const effectiveText = spokenText || 'Passenger recorded a voice grievance audio note for officer review.';
+    const effectiveText = spokenText || 'Passenger recorded a voice grievance audio note.';
     setAiAnalyzing(true);
     setErrorMessage(null);
     setCanSubmitDirectFallback(false);
@@ -407,12 +396,12 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
         transcribedText: spokenText || undefined,
       };
       setAiAnalysisResult(fallbackAnalysis);
-      const reply = `Your grievance has been recorded directly and transmitted to the Railway Divisional Officer Control Room.`;
+      const reply = 'Grievance recorded and sent to the Railway Officer Control Room.';
       setAiResponseText(reply);
       speakAIResponse(reply);
       await registerComplaintRecord(effectiveText, fallbackAnalysis, audioData);
     } catch (err) {
-      setErrorMessage('Failed to save grievance. Please check your connection and try again.');
+      setErrorMessage('Failed to save grievance. Please try again.');
     } finally {
       setAiAnalyzing(false);
     }
@@ -426,113 +415,109 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-6">
+    <div className="fixed inset-0 z-50 bg-slate-900/55 overflow-y-auto p-3 sm:p-6">
       <div className="min-h-full flex items-center justify-center">
-        <div className="bg-[#111114] rounded-3xl border border-zinc-800 shadow-2xl max-w-2xl w-full p-5 sm:p-8 space-y-5 relative my-4">
-          
-          {/* Close Button */}
+        <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-2xl w-full p-5 sm:p-8 space-y-5 relative my-4">
           <button
             onClick={onClose}
             aria-label="Close voice assistant"
-            className="absolute top-4 right-4 sm:top-5 sm:right-5 text-zinc-400 hover:text-white p-2 rounded-full hover:bg-zinc-800 transition cursor-pointer"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-400 hover:text-slate-900 p-2 rounded-full hover:bg-slate-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
 
-          {/* Modal Header */}
           <div className="flex items-center gap-3 pr-10">
-            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-950/60 border border-blue-700/60 flex items-center justify-center text-blue-400 shadow-xs shrink-0">
-              <Bot className="w-6 h-6 text-blue-400" />
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600 shadow-xs shrink-0">
+              <Bot className="w-6 h-6 text-blue-600" />
             </div>
 
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-950/60 text-blue-300 text-[10px] font-black uppercase tracking-wider border border-blue-800/60">
-                <Sparkles className="w-3 h-3 text-blue-400" />
-                <span>AI Railway Sahayak Voice Conversation</span>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 text-[10px] font-black uppercase tracking-wider border border-blue-200">
+                <Sparkles className="w-3 h-3 text-blue-600" />
+                <span>AI Voice Assistant</span>
               </div>
-              <h2 className="text-lg sm:text-2xl font-black text-white tracking-tight">
-                Speak Your Railway Grievance
+              <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
+                Speak Your Grievance
               </h2>
             </div>
           </div>
 
-          {/* 3-Step Coordination Flow Banner */}
-          <div className="bg-[#18181D] border border-zinc-800 rounded-2xl p-3.5 text-xs">
-            <span className="text-[10px] uppercase tracking-wider font-black text-zinc-400 block mb-2">
-              3-Panel Government Coordination Ecosystem:
-            </span>
+          {/* 3-Step Coordination Flow */}
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              
-              <div className={`p-2.5 rounded-xl border flex flex-col justify-between ${
-                createdComplaint ? 'bg-emerald-950/50 border-emerald-700/60 text-emerald-300' : 'bg-[#111114] border-blue-800/50 text-white'
-              }`}>
+              <div
+                className={`p-2.5 rounded-xl border flex flex-col justify-between ${
+                  createdComplaint
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-white border-blue-200 text-slate-900'
+                }`}
+              >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-black text-[11px]">1. Passenger Voice</span>
-                  {createdComplaint ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Radio className="w-3.5 h-3.5 text-blue-400" />}
+                  {createdComplaint ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Radio className="w-3.5 h-3.5 text-blue-600" />}
                 </div>
-                <p className="text-[10px] text-zinc-400">Passenger speaks to AI → AI analyzes issue</p>
+                <p className="text-[10px] text-slate-600">AI analyzes issue</p>
               </div>
 
-              <div className={`p-2.5 rounded-xl border flex flex-col justify-between ${
-                createdComplaint ? 'bg-amber-950/50 border-amber-700/60 text-amber-300 animate-pulse' : 'bg-[#111114] border-zinc-800 text-zinc-400'
-              }`}>
+              <div
+                className={`p-2.5 rounded-xl border flex flex-col justify-between ${
+                  createdComplaint
+                    ? 'bg-amber-50 border-amber-300 text-amber-800 animate-pulse'
+                    : 'bg-white border-slate-200 text-slate-600'
+                }`}
+              >
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-black text-[11px]">2. Officer Control</span>
-                  <Clock className="w-3.5 h-3.5 text-amber-400" />
+                  <Clock className="w-3.5 h-3.5 text-amber-600" />
                 </div>
-                <p className="text-[10px] text-zinc-400">Officer reviews &amp; approves gig worker</p>
+                <p className="text-[10px] text-slate-500">Approves worker</p>
               </div>
 
-              <div className="p-2.5 rounded-xl border bg-[#111114] border-zinc-800 text-zinc-400 flex flex-col justify-between">
+              <div className="p-2.5 rounded-xl border bg-white border-slate-200 text-slate-600 flex flex-col justify-between">
                 <div className="flex items-center justify-between mb-1">
                   <span className="font-black text-[11px]">3. Gig Worker</span>
-                  <Train className="w-3.5 h-3.5 text-blue-400" />
+                  <Train className="w-3.5 h-3.5 text-blue-600" />
                 </div>
-                <p className="text-[10px] text-zinc-400">Worker gets alert &amp; proceeds to coach</p>
+                <p className="text-[10px] text-slate-500">Dispatched to coach</p>
               </div>
-
             </div>
           </div>
 
-          {/* Live Speaking / Listening Interaction Section */}
           {!createdComplaint && (
             <div className="space-y-4">
-              
-              {/* Coach & Train Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <label htmlFor="voice-train-info" className="font-bold text-zinc-300 block mb-1">Train Number / Name:</label>
+                  <label htmlFor="voice-train-info" className="font-bold text-slate-700 block mb-1">Train Number / Name</label>
                   <input
                     id="voice-train-info"
                     type="text"
                     value={trainInfo}
                     onChange={(e) => setTrainInfo(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#18181D] rounded-xl border border-zinc-700 text-zinc-100 placeholder:text-zinc-500 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
                     placeholder="e.g. 12951 / Mumbai Rajdhani"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="voice-coach-berth" className="font-bold text-zinc-300 block mb-1">Coach &amp; Berth Location:</label>
+                  <label htmlFor="voice-coach-berth" className="font-bold text-slate-700 block mb-1">Coach &amp; Berth</label>
                   <input
                     id="voice-coach-berth"
                     type="text"
                     value={coachBerth}
                     onChange={(e) => setCoachBerth(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#18181D] rounded-xl border border-zinc-700 text-zinc-100 placeholder:text-zinc-500 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    className="w-full px-3 py-2 bg-white rounded-xl border border-slate-300 text-slate-900 font-bold focus:outline-none focus:ring-2 focus:ring-blue-600"
                     placeholder="e.g. Coach B3, Berth 24"
                   />
                 </div>
               </div>
 
-              {/* Microphone Centerpiece */}
-              <div className="bg-[#18181D] border-2 border-dashed border-zinc-700 rounded-3xl p-5 sm:p-6 text-center space-y-4">
-                
+              {/* Microphone Area */}
+              <div className="bg-sky-50/60 border-2 border-dashed border-blue-300 rounded-3xl p-5 sm:p-6 text-center space-y-4">
                 <div className="relative inline-block">
                   {isListening && (
                     <>
-                      <span className="absolute -inset-3 rounded-full bg-red-600/30 animate-ping pointer-events-none" />
-                      <span className="absolute -inset-6 rounded-full bg-red-600/15 animate-pulse pointer-events-none" />
+                      <span className="absolute -inset-3 rounded-full bg-red-500/25 animate-ping pointer-events-none" />
+                      <span className="absolute -inset-6 rounded-full bg-red-500/15 animate-pulse pointer-events-none" />
                     </>
                   )}
 
@@ -541,57 +526,55 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                     onClick={isListening ? () => handleStopListeningAndProcess() : handleStartListening}
                     disabled={aiAnalyzing}
                     aria-label={isListening ? 'Stop recording and process' : 'Start microphone'}
-                    className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-lg cursor-pointer relative z-10 ${
+                    className={`w-20 h-20 rounded-full flex items-center justify-center transition-all shadow-md cursor-pointer relative z-10 ${
                       isListening
-                        ? 'bg-red-600 text-white ring-4 ring-red-600/40'
-                        : 'bg-[#111114] hover:bg-red-950/60 text-red-500 border-2 border-red-600/70'
+                        ? 'bg-red-600 text-white ring-4 ring-red-500/30'
+                        : 'bg-white hover:bg-orange-50 text-orange-600 border-2 border-orange-500'
                     }`}
                   >
                     {isListening ? (
                       <MicOff className="w-8 h-8 animate-pulse text-white" />
                     ) : (
-                      <Mic className="w-8 h-8 text-red-500" />
+                      <Mic className="w-8 h-8 text-orange-600" />
                     )}
                   </button>
                 </div>
 
                 <div>
-                  <h4 className="text-sm font-black text-white tabular-nums">
-                    {isListening ? `Listening... (${recordingSeconds}s) — Click Mic to Send` : 'Click Microphone to Speak'}
+                  <h4 className="text-sm font-black text-slate-900 tabular-nums">
+                    {isListening ? `Listening... (${recordingSeconds}s) — Tap to Send` : 'Tap Microphone to Speak'}
                   </h4>
-                  <p className="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
+                  <p className="text-xs text-slate-600 mt-1 max-w-sm mx-auto">
                     {isListening
-                      ? 'Say what is wrong (e.g. flush leaking, AC not cooling, meal stale). Click mic again when finished.'
-                      : 'AI will transcribe your speech, classify the severity, and send it directly to the Officer Control Room.'}
+                      ? 'Describe your issue clearly and tap mic when finished.'
+                      : 'Speak naturally or type your issue below.'}
                   </p>
                   {micStatusNote && (
-                    <p className="text-[11px] text-blue-300 mt-1.5 font-semibold">{micStatusNote}</p>
+                    <p className="text-[11px] text-blue-700 mt-1.5 font-semibold">{micStatusNote}</p>
                   )}
                 </div>
 
-                {/* Live Audio Transcript Display */}
-                <div className="min-h-[50px] bg-[#111114] rounded-2xl p-3 border border-zinc-800 text-xs text-left">
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 block mb-1">
-                    Live Voice Transcript:
+                <div className="min-h-[50px] bg-white rounded-2xl p-3 border border-slate-200 text-xs text-left">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">
+                    Transcript:
                   </span>
                   {speechTranscript ? (
-                    <p className="text-zinc-100 font-medium italic">"{speechTranscript}"</p>
+                    <p className="text-slate-900 font-medium italic">"{speechTranscript}"</p>
                   ) : (
-                    <p className="text-zinc-500 italic">
-                      {isListening ? 'Recording audio... Speak clearly or type below.' : 'Microphone idle. Click above or type below.'}
+                    <p className="text-slate-400 italic">
+                      {isListening ? 'Recording audio...' : 'Waiting for voice input...'}
                     </p>
                   )}
                 </div>
 
-                {/* Text fallback input */}
                 <div className="flex gap-2">
                   <input
                     type="text"
                     value={speechTranscript}
                     onChange={(e) => updateTranscript(e.target.value)}
                     aria-label="Type voice grievance fallback"
-                    placeholder="Or type what you would say to AI..."
-                    className="flex-1 px-3.5 py-2 bg-[#111114] rounded-xl border border-zinc-700 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                    placeholder="Or type your complaint..."
+                    className="flex-1 px-3.5 py-2 bg-white rounded-xl border border-slate-300 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
                   />
                   <button
                     type="button"
@@ -600,16 +583,14 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                     className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition disabled:opacity-40 cursor-pointer flex items-center gap-1.5 shrink-0"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Send to AI</span>
+                    <span>Send</span>
                   </button>
                 </div>
-
               </div>
 
-              {/* Quick Voice Scenarios */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-zinc-400 block">
-                  Or pick a quick spoken scenario to test:
+                <span className="text-[11px] font-bold text-slate-600 block">
+                  Quick Spoken Scenarios:
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {VOICE_SCENARIOS.map((sc, i) => (
@@ -618,105 +599,92 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                       key={i}
                       onClick={() => handlePickScenario(sc)}
                       disabled={aiAnalyzing}
-                      className="p-2.5 bg-[#18181D] hover:bg-[#0D1628] border border-zinc-800 hover:border-blue-500/60 rounded-xl text-left transition cursor-pointer space-y-1 text-xs"
+                      className="p-2.5 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-400 rounded-xl text-left transition cursor-pointer space-y-1 text-xs"
                     >
-                      <div className="font-black text-white">{sc.title}</div>
-                      <div className="text-[11px] text-zinc-400 truncate">"{sc.spokenText}"</div>
+                      <div className="font-black text-slate-900">{sc.title}</div>
+                      <div className="text-[11px] text-slate-600 truncate">"{sc.spokenText}"</div>
                     </button>
                   ))}
                 </div>
               </div>
-
             </div>
           )}
 
-          {/* AI Analyzing Spinner */}
           {aiAnalyzing && (
-            <div className="bg-[#18181D] border border-blue-700/50 rounded-2xl p-6 text-center space-y-3">
-              <RefreshCw className="w-8 h-8 text-blue-400 animate-spin mx-auto" />
-              <h4 className="text-sm font-black text-white">AI Analyzing Spoken Grievance...</h4>
-              <p className="text-xs text-zinc-400">
-                Classifying railway service category, severity, and identifying required specialist for officer dispatch.
-              </p>
+            <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 text-center space-y-3">
+              <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto" />
+              <h4 className="text-sm font-black text-slate-900">Analyzing Spoken Grievance...</h4>
+              <p className="text-xs text-slate-600">Classifying category and broadcasting live to Officer &amp; Worker portals.</p>
             </div>
           )}
 
-          {/* SUCCESS / ACTIVE STAGE DISPLAY */}
           {createdComplaint && (
             <div className="space-y-5">
-              
-              {/* Success Card */}
-              <div className="bg-emerald-950/30 border border-emerald-700/60 rounded-3xl p-6 text-center space-y-3 shadow-xs">
-                <div className="w-14 h-14 mx-auto rounded-2xl bg-[#111114] border border-emerald-700/60 text-emerald-400 flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8 text-emerald-400" />
+              <div className="bg-emerald-50 border border-emerald-200 rounded-3xl p-6 text-center space-y-3">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-white border border-emerald-200 text-emerald-600 flex items-center justify-center shadow-xs">
+                  <CheckCircle2 className="w-8 h-8 text-emerald-600" />
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-[#111114] text-emerald-300 text-[10px] font-black uppercase tracking-wider border border-emerald-700/60">
-                  Sent to Railway Officer Control Center
+                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white text-emerald-700 text-[10px] font-black uppercase tracking-wider border border-emerald-200">
+                  Sent to Officer Control &amp; Workforce
                 </div>
 
-                <h3 className="text-xl font-black text-white tabular-nums">
-                  Grievance #{createdComplaint.complaintId} Transmitted!
+                <h3 className="text-xl font-black text-slate-900 tabular-nums">
+                  Grievance #{createdComplaint.complaintId} Live!
                 </h3>
 
                 {createdComplaint.railMadadRef && (
-                  <div className="inline-block font-mono text-[11px] font-bold text-blue-300 bg-blue-950/60 border border-blue-800/50 px-2.5 py-0.5 rounded tabular-nums">
+                  <div className="inline-block font-mono text-[11px] font-bold text-blue-700 bg-white border border-blue-200 px-2.5 py-0.5 rounded tabular-nums">
                     RailMadad Ref: {createdComplaint.railMadadRef}
                   </div>
                 )}
 
-                <p className="text-xs text-zinc-300 max-w-md mx-auto">
-                  Your complaint has been analyzed and sent to the <strong className="text-white">Railway Divisional Officer Control Center</strong>. The Officer will now approve and dispatch an authorized gig worker to your coach.
+                <p className="text-xs text-slate-700 max-w-md mx-auto">
+                  Analyzed and synced live to Officer Control for worker assignment.
                 </p>
               </div>
 
-              {/* AI Diagnosis Details */}
               {aiAnalysisResult && (
-                <div className="bg-[#18181D] border border-zinc-800 rounded-2xl p-4 text-xs space-y-2.5">
-                  <div className="flex items-center justify-between pb-2 border-b border-zinc-800">
-                    <span className="font-bold text-zinc-400 uppercase tracking-wider text-[10px]">
-                      AI Analysis Redressal Summary
+                <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-xs space-y-2.5">
+                  <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+                    <span className="font-bold text-slate-600 uppercase tracking-wider text-[10px]">
+                      AI Redressal Summary
                     </span>
-                    <span className="font-bold text-blue-300 bg-blue-950/60 border border-blue-800/50 px-2 py-0.5 rounded text-[10px] tabular-nums">
+                    <span className="font-bold text-blue-700 bg-white border border-blue-200 px-2 py-0.5 rounded text-[10px] tabular-nums">
                       {aiAnalysisResult.confidence || '94% Confidence'}
                     </span>
                   </div>
 
                   <div className="space-y-1">
-                    <div className="font-black text-white text-sm">
-                      {aiAnalysisResult.subject}
+                    <div className="font-black text-slate-900 text-sm">{aiAnalysisResult.subject}</div>
+                    <div className="text-slate-700 leading-relaxed">{aiAnalysisResult.description}</div>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-[11px]">
+                    <div>
+                      <span className="text-slate-500 block">Category:</span>
+                      <strong className="text-slate-900">{aiAnalysisResult.category}</strong>
                     </div>
-                    <div className="text-zinc-300 leading-relaxed">
-                      {aiAnalysisResult.description}
+                    <div>
+                      <span className="text-slate-500 block">Priority:</span>
+                      <strong className="text-orange-600">{aiAnalysisResult.severity}</strong>
+                    </div>
+                    <div>
+                      <span className="text-slate-500 block">Specialist:</span>
+                      <strong className="text-blue-700">{aiAnalysisResult.recommendedRole}</strong>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-800 text-[11px]">
-                    <div>
-                      <span className="text-zinc-500 block">Category:</span>
-                      <strong className="text-white">{aiAnalysisResult.category}</strong>
-                    </div>
-                    <div>
-                      <span className="text-zinc-500 block">Priority:</span>
-                      <strong className="text-red-400">{aiAnalysisResult.severity}</strong>
-                    </div>
-                    <div>
-                      <span className="text-zinc-500 block">Target Specialist:</span>
-                      <strong className="text-blue-400">{aiAnalysisResult.recommendedRole}</strong>
-                    </div>
-                  </div>
-
-                  {/* AI Audio Response playback notice */}
                   {aiResponseText && (
-                    <div className="bg-[#111114] p-2.5 rounded-xl border border-zinc-800 flex items-center justify-between gap-2 mt-2">
-                      <div className="flex items-center gap-2 text-zinc-200">
-                        <Volume2 className={`w-4 h-4 text-blue-400 shrink-0 ${isSpeakingBack ? 'animate-pulse' : ''}`} />
+                    <div className="bg-white p-2.5 rounded-xl border border-slate-200 flex items-center justify-between gap-2 mt-2">
+                      <div className="flex items-center gap-2 text-slate-700">
+                        <Volume2 className={`w-4 h-4 text-blue-600 shrink-0 ${isSpeakingBack ? 'animate-pulse' : ''}`} />
                         <span className="italic text-[11px]">"{aiResponseText}"</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => speakAIResponse(aiResponseText)}
-                        className="px-2.5 py-1 bg-[#18181D] hover:bg-zinc-800 border border-zinc-700 hover:border-blue-500/60 text-zinc-200 rounded text-[10px] font-bold shrink-0 cursor-pointer"
+                        className="px-2.5 py-1 bg-slate-100 hover:bg-blue-50 border border-slate-200 text-slate-800 rounded text-[10px] font-bold shrink-0 cursor-pointer"
                       >
                         Replay
                       </button>
@@ -725,14 +693,13 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                 </div>
               )}
 
-              {/* Next Action Buttons */}
               <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="w-full sm:flex-1 py-3 bg-gradient-to-r from-red-600 to-blue-600 hover:from-red-700 hover:to-blue-700 text-white rounded-xl text-xs font-black shadow-xs transition cursor-pointer text-center"
+                  className="w-full sm:flex-1 py-3 bg-gradient-to-r from-blue-600 to-orange-600 hover:from-blue-700 hover:to-orange-700 text-white rounded-xl text-xs font-black shadow-xs transition cursor-pointer text-center"
                 >
-                  Track Complaint &amp; View Details
+                  Track Complaint Live
                 </button>
 
                 <button
@@ -745,20 +712,18 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                     setErrorMessage(null);
                     setCanSubmitDirectFallback(false);
                   }}
-                  className="w-full sm:w-auto px-4 py-3 bg-[#18181D] border border-zinc-700 hover:bg-zinc-800 text-zinc-200 rounded-xl text-xs font-bold transition cursor-pointer"
+                  className="w-full sm:w-auto px-4 py-3 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 rounded-xl text-xs font-bold transition cursor-pointer"
                 >
-                  Register Another Voice Complaint
+                  New Voice Complaint
                 </button>
               </div>
-
             </div>
           )}
 
-          {/* Error message */}
           {errorMessage && (
-            <div className="p-3.5 bg-red-950/60 border border-red-700/60 text-red-200 rounded-xl text-xs space-y-2.5">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div className="p-3.5 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs space-y-2.5">
+              <div className="flex items-start gap-2 font-semibold">
+                <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
               </div>
               {canSubmitDirectFallback && (
@@ -767,15 +732,14 @@ export const AIVoiceAssistantModal: React.FC<AIVoiceAssistantModalProps> = ({
                     type="button"
                     onClick={handleDirectSubmitWithoutAI}
                     disabled={aiAnalyzing}
-                    className="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-[11px] font-black transition cursor-pointer"
+                    className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-[11px] font-black transition cursor-pointer"
                   >
-                    Submit Directly to Officer Control Room
+                    Submit Directly to Officer Control
                   </button>
                 </div>
               )}
             </div>
           )}
-
         </div>
       </div>
     </div>

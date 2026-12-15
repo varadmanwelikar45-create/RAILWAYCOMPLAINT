@@ -44,6 +44,11 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
+    // Officer & system real-time notifications
+    match /admin_notifications/{notificationId} {
+      allow read, write: if true;
+    }
+
     // System health check
     match /system_health/{docId} {
       allow read, write: if true;

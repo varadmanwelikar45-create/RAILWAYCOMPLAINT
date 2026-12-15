@@ -728,6 +728,49 @@ async function hydrateFromFirestore(store: StoreData): Promise<StoreData> {
       console.warn('Firestore users hydration warning:', e);
     }
 
+    // 4. Hydrate complaints from Firestore
+    try {
+      const compsSnap = await getDocs(collection(db, 'complaints'));
+      if (!compsSnap.empty) {
+        compsSnap.forEach((docSnap) => {
+          const remoteComp = docSnap.data() as Complaint;
+          if (remoteComp && remoteComp.complaintId) {
+            const existingIdx = store.complaints.findIndex(
+              (c) => c.complaintId === remoteComp.complaintId || c.id === remoteComp.id
+            );
+            if (existingIdx >= 0) {
+              store.complaints[existingIdx] = { ...store.complaints[existingIdx], ...remoteComp };
+            } else {
+              store.complaints.unshift(remoteComp);
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Firestore complaints hydration warning:', e);
+    }
+
+    // 5. Hydrate admin_notifications from Firestore
+    try {
+      const notifSnap = await getDocs(collection(db, 'admin_notifications'));
+      if (!notifSnap.empty) {
+        if (!Array.isArray(store.adminNotifications)) store.adminNotifications = [];
+        notifSnap.forEach((docSnap) => {
+          const remoteNotif = docSnap.data() as AdminNotification;
+          if (remoteNotif && remoteNotif.id) {
+            const existingIdx = store.adminNotifications.findIndex((n) => n.id === remoteNotif.id);
+            if (existingIdx >= 0) {
+              store.adminNotifications[existingIdx] = { ...store.adminNotifications[existingIdx], ...remoteNotif };
+            } else {
+              store.adminNotifications.unshift(remoteNotif);
+            }
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Firestore notifications hydration warning:', e);
+    }
+
     // Persist combined state locally
     fs.writeFileSync(STORE_PATH, JSON.stringify(store, null, 2), 'utf-8');
   } catch (err) {
@@ -1146,7 +1189,13 @@ async function startServer() {
       const qualifications = body.qualifications ? String(body.qualifications).trim() : 'Certified Railway Contractor / Technician';
       const verificationDocuments = body.verificationDocuments
         ? String(body.verificationDocuments).trim()
-        : 'Government Identity & Police Clearance Submitted';
+        : 'Government Identity & Verification Photo Submitted';
+      const incomingPhoto =
+        typeof body.verificationPhoto === 'string' && body.verificationPhoto.length > 20
+          ? body.verificationPhoto
+          : typeof body.profileImage === 'string' && body.profileImage.length > 20
+          ? body.profileImage
+          : undefined;
 
       if (!email || !password || !fullName || !mobile) {
         return res.status(400).json({ success: false, message: 'Full name, email, mobile number, and password are required.' });
@@ -1179,6 +1228,9 @@ async function startServer() {
         experienceYears,
         qualifications,
         verificationDocuments,
+        verificationPhoto: incomingPhoto,
+        profileImage: incomingPhoto,
+        photoUpdatedAt: incomingPhoto ? nowIso : undefined,
         verificationStatus: 'Pending Verification',
         availability: 'Unavailable',
         rating: 5.0,
@@ -1821,11 +1873,19 @@ async function startServer() {
 
       writeStore(store);
 
+      if (db) {
+        setDoc(doc(db, 'complaints', complaint.complaintId), sanitizeFirestorePayload(complaint), { merge: true }).catch(() => {});
+        setDoc(doc(db, 'workers', String(worker.id)), sanitizeFirestorePayload(worker), { merge: true }).catch(() => {});
+        setDoc(doc(db, 'worker_requests', newRequest.requestId), sanitizeFirestorePayload(newRequest), { merge: true }).catch(() => {});
+        setDoc(doc(db, 'admin_notifications', notif.id), sanitizeFirestorePayload(notif), { merge: true }).catch(() => {});
+      }
+
       res.json({
         success: true,
         complaint,
         worker,
         request: newRequest,
+        notification: notif,
         message: `Specialist ${worker.fullName} dispatched to Complaint #${complaint.complaintId}! Worker dashboard updated.`,
       });
     } catch (err: any) {

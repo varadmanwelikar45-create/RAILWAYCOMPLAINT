@@ -24,20 +24,18 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-[#111114] rounded-3xl border border-red-700/60 shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-6 animate-fadeIn">
-        
-        {/* Header */}
-        <div className="flex items-start justify-between gap-3 pb-4 border-b border-zinc-800">
+    <div className="fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl border border-red-200 shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-6">
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-200">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-md">
+            <div className="w-11 h-11 rounded-2xl bg-red-600 text-white flex items-center justify-center shadow-sm">
               <PhoneCall className="w-5 h-5 text-white" />
             </div>
             <div>
-              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-950/70 text-red-300 text-[10px] font-black uppercase tracking-wider mb-0.5 border border-red-700/50">
+              <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-50 text-red-700 text-[10px] font-black uppercase tracking-wider mb-0.5 border border-red-200">
                 24x7 RAILWAY EMERGENCY
               </div>
-              <h3 className="text-xl font-black text-white">
+              <h3 className="text-xl font-black text-slate-900">
                 VYOM RATH Emergency SOS
               </h3>
             </div>
@@ -49,73 +47,71 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
               onClose();
             }}
             aria-label="Close emergency modal"
-            className="p-1.5 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-800 transition cursor-pointer"
+            className="p-1.5 text-slate-400 hover:text-slate-900 rounded-lg hover:bg-slate-100 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Direct Contact Badges */}
         <div className="grid grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-2xl bg-[#18181D] border border-zinc-800 flex items-center gap-3">
+          <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center font-black text-xs shrink-0 tabular-nums">
               139
             </div>
             <div>
-              <div className="text-[10px] font-bold text-zinc-400 uppercase">Rail Madad Helpline</div>
-              <div className="font-black text-white text-sm">Toll-Free 139</div>
+              <div className="text-[10px] font-bold text-red-700 uppercase">Rail Madad</div>
+              <div className="font-black text-slate-900 text-sm">Toll-Free 139</div>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#18181D] border border-zinc-800 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-red-950 text-red-400 border border-red-800/60 flex items-center justify-center font-bold text-xs shrink-0">
-              <Shield className="w-4 h-4 text-red-400" />
+          <div className="p-3.5 rounded-2xl bg-orange-50 border border-orange-200 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-orange-600 text-white flex items-center justify-center font-bold text-xs shrink-0">
+              <Shield className="w-4 h-4 text-white" />
             </div>
             <div>
-              <div className="text-[10px] font-bold text-zinc-400 uppercase">Security / RPF</div>
-              <div className="font-black text-white text-sm tabular-nums">139 / 182</div>
+              <div className="text-[10px] font-bold text-orange-700 uppercase">Security / RPF</div>
+              <div className="font-black text-slate-900 text-sm tabular-nums">139 / 182</div>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#18181D] border border-zinc-800 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-emerald-950 text-emerald-400 border border-emerald-800/60 flex items-center justify-center font-black text-xs shrink-0">
-              <HeartPulse className="w-4 h-4 text-emerald-400" />
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-xs shrink-0">
+              <HeartPulse className="w-4 h-4 text-white" />
             </div>
             <div>
-              <div className="text-[10px] font-bold text-zinc-400 uppercase">Medical Assistance</div>
-              <div className="font-black text-white text-sm">Station First Aid</div>
+              <div className="text-[10px] font-bold text-emerald-700 uppercase">Medical</div>
+              <div className="font-black text-slate-900 text-sm">First Aid</div>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-2xl bg-[#18181D] border border-zinc-800 flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-950 text-blue-300 border border-blue-700/60 flex items-center justify-center font-bold text-xs shrink-0 tabular-nums">
+          <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-xs shrink-0 tabular-nums">
               112
             </div>
             <div>
-              <div className="text-[10px] font-bold text-zinc-400 uppercase">National Emergency</div>
-              <div className="font-black text-white text-sm">Police 112</div>
+              <div className="text-[10px] font-bold text-blue-700 uppercase">National SOS</div>
+              <div className="font-black text-slate-900 text-sm">Police 112</div>
             </div>
           </div>
         </div>
 
-        {/* Rapid SOS Trigger Form */}
         {sosSent ? (
-          <div className="p-5 rounded-2xl bg-emerald-950/40 border border-emerald-700/60 text-center space-y-2">
-            <CheckCircle2 className="w-10 h-10 text-emerald-400 mx-auto" />
-            <h4 className="font-black text-white text-base">Emergency Broadcast Triggered</h4>
-            <p className="text-xs text-zinc-300">
-              Station master and railway security for train <strong className="text-white">{trainNumber || 'your train'}</strong> have been notified. Please also dial <strong className="text-white">139</strong> for immediate spoken contact.
+          <div className="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-2">
+            <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+            <h4 className="font-black text-slate-900 text-base">Emergency Alert Sent</h4>
+            <p className="text-xs text-slate-700">
+              Station control for <strong className="text-slate-900">{trainNumber || 'your train'}</strong> has been alerted. Dial <strong className="text-red-700">139</strong> if immediate voice response is needed.
             </p>
           </div>
         ) : (
           <form onSubmit={handleSendSos} className="space-y-4 pt-1">
-            <div className="text-xs font-black text-white uppercase tracking-wide">
+            <div className="text-xs font-black text-slate-900 uppercase tracking-wide">
               Quick Coach SOS Dispatch
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="sos-train-number" className="block text-[11px] font-bold text-zinc-300 mb-1">
+                <label htmlFor="sos-train-number" className="block text-[11px] font-bold text-slate-700 mb-1">
                   Train No. / Name
                 </label>
                 <input
@@ -125,12 +121,12 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                   placeholder="e.g. 12951 Rajdhani"
                   value={trainNumber}
                   onChange={(e) => setTrainNumber(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 bg-[#18181D] text-zinc-100 placeholder:text-zinc-500"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 bg-white text-slate-900 placeholder:text-slate-400"
                 />
               </div>
 
               <div>
-                <label htmlFor="sos-coach-seat" className="block text-[11px] font-bold text-zinc-300 mb-1">
+                <label htmlFor="sos-coach-seat" className="block text-[11px] font-bold text-slate-700 mb-1">
                   Coach &amp; Berth
                 </label>
                 <input
@@ -140,20 +136,20 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
                   placeholder="e.g. B4 / Berth 21"
                   value={coachSeat}
                   onChange={(e) => setCoachSeat(e.target.value)}
-                  className="w-full px-3 py-2 text-xs border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 bg-[#18181D] text-zinc-100 placeholder:text-zinc-500"
+                  className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 bg-white text-slate-900 placeholder:text-slate-400"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="sos-emergency-type" className="block text-[11px] font-bold text-zinc-300 mb-1">
-                Emergency Category
+              <label htmlFor="sos-emergency-type" className="block text-[11px] font-bold text-slate-700 mb-1">
+                Emergency Type
               </label>
               <select
                 id="sos-emergency-type"
                 value={emergencyType}
                 onChange={(e) => setEmergencyType(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 bg-[#18181D] text-zinc-100 font-bold"
+                className="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 bg-white text-slate-900 font-bold"
               >
                 <option value="Medical Emergency">Medical Emergency / First-Aid</option>
                 <option value="Security Threat">Security / Harassment / Theft</option>
@@ -164,18 +160,13 @@ export const EmergencyModal: React.FC<EmergencyModalProps> = ({
 
             <button
               type="submit"
-              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-xl shadow-md transition cursor-pointer flex items-center justify-center gap-2"
+              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 text-white font-black text-xs rounded-xl shadow-sm transition cursor-pointer flex items-center justify-center gap-2"
             >
               <AlertCircle className="w-4 h-4" />
               <span>Broadcast Coach Emergency SOS</span>
             </button>
           </form>
         )}
-
-        <div className="text-[11px] text-zinc-400 text-center border-t border-zinc-800 pt-3">
-          For non-emergency assistance, use the Passenger Portal to book station gig workers.
-        </div>
-
       </div>
     </div>
   );

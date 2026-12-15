@@ -2,44 +2,41 @@
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
 
-    /* VYOM RATH — Obsidian Black, Crimson Red & Electric Blue Design Tokens */
-    --color-background: #070709;
-    --color-surface: #111114;
-    --color-surface-subtle: #18181D;
-    --color-text-primary: #F4F4F5;
-    --color-text-secondary: #A1A1AA;
-    --color-text-muted: #71717A;
-    --color-border: #27272F;
-    --color-border-subtle: #1F1F26;
+    /* VYOM RATH — Daylight Royal Cobalt, Crisp White & Vibrant Railway Saffron-Crimson Tokens */
+    --color-background: #EAF2FB;
+    --color-surface: #FFFFFF;
+    --color-surface-subtle: #F4F8FD;
+    --color-text-primary: #0F172A;
+    --color-text-secondary: #475569;
+    --color-text-muted: #64748B;
+    --color-border: #CBD5E1;
+    --color-border-subtle: #E2E8F0;
 
-    /* Crimson Red & Electric Blue Accents */
-    --color-primary: #DC2626;
-    --color-primary-hover: #B91C1C;
-    --color-primary-bright: #EF4444;
-    --color-primary-tint: #2A0A0D;
-    --color-accent-blue: #2563EB;
-    --color-accent-blue-hover: #1D4ED8;
-    --color-accent-blue-bright: #3B82F6;
-    --color-accent-blue-soft: #60A5FA;
-    --color-accent-blue-tint: #0B1933;
+    /* Primary Royal Cobalt & Vibrant Railway Saffron-Crimson */
+    --color-primary: #1D4ED8;
+    --color-primary-hover: #1E40AF;
+    --color-primary-bright: #2563EB;
+    --color-accent-orange: #EA580C;
+    --color-accent-crimson: #DC2626;
+    --color-accent-teal: #0D9488;
 
     /* Semantic Statuses */
-    --color-success: #34D399;
-    --color-warning: #FBBF24;
-    --color-error: #F87171;
-    --color-info: #3B82F6;
+    --color-success: #059669;
+    --color-warning: #D97706;
+    --color-error: #DC2626;
+    --color-info: #2563EB;
   }
 
   html {
-    background-color: #070709;
-    color: #F4F4F5;
+    background-color: #DCEBFF;
+    color: #0F172A;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    background-color: var(--color-background);
+    background-color: #DCEBFF;
     color: var(--color-text-primary);
     margin: 0;
     padding: 0;
@@ -47,26 +44,26 @@
   }
 
   select option {
-    background-color: #18181D;
-    color: #F4F4F5;
+    background-color: #FFFFFF;
+    color: #0F172A;
   }
 }
 
-/* Dark Scrollbars */
+/* Crisp Daylight Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #09090B;
+  background: #E2ECF8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #27272F;
+  background: #94A3B8;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #3B82F6, #DC2626);
+  background: #1D4ED8;
 }

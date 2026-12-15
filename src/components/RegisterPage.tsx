@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import trainJourneyImg from '../assets/images/rail_care_train_journey_1792164300619.jpg';
+import { getWorkerSkillImage } from '../data/serviceVisuals';
 import { ViewMode, User } from '../types';
 import { ArrowLeft, AlertCircle, Train, Eye, EyeOff, UserPlus } from 'lucide-react';
 
@@ -22,6 +22,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
+  const heroImg = getWorkerSkillImage('Coach Cleaning & Housekeeping Worker');
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
@@ -36,7 +38,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
     }
 
     if (!fullName.trim() || !cleanEmail || !cleanMobile || !password || !confirmPassword) {
-      setError('All fields are required. Please complete the form.');
+      setError('All fields are required.');
       return;
     }
 
@@ -56,7 +58,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
     }
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match. Please verify your password entry.');
+      setError('Passwords do not match.');
       return;
     }
 
@@ -77,105 +79,77 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
       if (res && res.success) {
         onNavigate('login');
       } else {
-        setError(res?.message || 'Registration could not be completed. Please check your details.');
+        setError(res?.message || 'Registration failed.');
       }
     } catch (err: any) {
-      setError(err?.message || 'Registration could not connect to server. Please try again.');
+      setError(err?.message || 'Registration error.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto py-8 sm:py-12 px-4 sm:px-6">
-      
-      {/* Back Button */}
+    <div className="max-w-4xl mx-auto py-8 sm:py-10 px-4 sm:px-6">
       <div className="mb-4">
         <button
           onClick={onBack || (() => onNavigate('landing'))}
-          className="inline-flex items-center gap-2 text-xs font-bold text-zinc-200 hover:text-white bg-[#111114] px-3.5 py-2 rounded-xl border border-zinc-800 hover:border-blue-500/60 transition cursor-pointer"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-700 hover:text-blue-700 bg-white px-3.5 py-2 rounded-xl border border-slate-200 transition cursor-pointer shadow-xs"
         >
-          <ArrowLeft className="w-4 h-4 text-blue-400" />
+          <ArrowLeft className="w-4 h-4 text-blue-600" />
           <span>Back</span>
         </button>
       </div>
 
-      {/* Split-Screen Container */}
-      <div className="bg-[#111114] rounded-3xl border border-zinc-800 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-        
-        {/* Left Side: Brand Visual */}
-        <div className="lg:col-span-5 bg-[#16161B] p-8 lg:p-10 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-zinc-800">
+      <div className="bg-white/95 rounded-3xl border border-slate-200 shadow-sm overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-5 bg-orange-50/70 p-8 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-200">
           <div>
-            <div className="flex items-center gap-2.5 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600/20 to-red-600/20 border border-blue-500/45 text-blue-400 flex items-center justify-center">
+            <div className="flex items-center gap-2.5 mb-5">
+              <div className="w-10 h-10 rounded-xl bg-orange-600 text-white flex items-center justify-center">
                 <Train className="w-5 h-5" />
               </div>
               <div>
-                <span className="font-black text-xl text-white tracking-tight"><span className="text-blue-400">VYOM</span> <span className="text-red-500">RATH</span></span>
-                <p className="text-[10px] text-zinc-400 font-medium">Passenger Network</p>
+                <span className="font-black text-xl tracking-tight">
+                  <span className="text-blue-700">VYOM</span> <span className="text-orange-600">RATH</span>
+                </span>
+                <p className="text-[10px] text-slate-600 font-semibold">Passenger Network</p>
               </div>
             </div>
 
-            <h2 className="text-2xl sm:text-3xl font-black text-white leading-snug tracking-tight mb-3">
-              Fast Booking.<br />
-              <span className="text-red-500">Coach Assistance.</span><br />
-              Direct to Berth.
+            <h2 className="text-2xl font-black text-slate-900 leading-snug tracking-tight mb-2">
+              Direct Berth Service.
             </h2>
 
-            <p className="text-xs text-zinc-400 leading-relaxed mb-6">
-              Create your passenger profile to book railway gig workers at upcoming stations, share your berth coordinates, and track worker arrivals in real time.
+            <p className="text-xs text-slate-600 leading-relaxed mb-4">
+              Register to file grievances, book platform technicians, and track resolution live.
             </p>
           </div>
 
-          <div className="rounded-2xl overflow-hidden border border-zinc-800 mt-4">
-            <img
-              src={trainJourneyImg}
-              onError={(e) => {
-                const target = e.currentTarget;
-                if (target.src !== '/images/rail_care_train_journey.jpg') {
-                  target.src = '/images/rail_care_train_journey.jpg';
-                }
-              }}
-              alt="Passenger Train at station"
-              referrerPolicy="no-referrer"
-              className="w-full h-44 object-cover object-center brightness-90"
-            />
-            <div className="bg-[#0B0B0E] text-white p-3 text-[11px] font-semibold flex items-center justify-between border-t border-zinc-800">
-              <span className="text-red-400">Passenger Registration</span>
-              <span className="text-blue-400">Instant Access</span>
-            </div>
-          </div>
-
-          <div className="mt-6 pt-4 border-t border-zinc-800 text-[11px] text-zinc-400">
-            Safe, verified, and interconnected station gig workforce platform.
+          <div className="rounded-2xl overflow-hidden border border-slate-200 mt-2">
+            <img src={heroImg} alt="Clean coach attendant" className="w-full h-44 object-cover" />
           </div>
         </div>
 
-        {/* Right Side: Form */}
-        <div className="lg:col-span-7 p-8 sm:p-10 bg-[#111114]">
+        <div className="lg:col-span-7 p-8 sm:p-10 bg-white">
           <div className="mb-6">
-            <div className="text-xs font-bold text-red-400 uppercase tracking-wider mb-1">
-              CREATE PASSENGER ACCOUNT
+            <div className="text-xs font-bold text-orange-600 uppercase tracking-wider mb-1">
+              CREATE ACCOUNT
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900">
               Passenger Registration
             </h1>
-            <p className="text-xs text-zinc-400 mt-1">
-              Fill in your details to begin booking station gig worker services.
-            </p>
           </div>
 
           {error && (
-            <div className="mb-5 p-3.5 rounded-xl bg-red-950/50 border border-red-700/60 text-xs text-red-300 flex items-start gap-2.5">
-              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-500" />
+            <div className="mb-5 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" />
               <div className="font-medium">{error}</div>
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="reg-full-name" className="block text-xs font-bold text-zinc-300 mb-1.5 uppercase tracking-wider">
-                Full Name <span className="text-red-500">*</span>
+              <label htmlFor="reg-full-name" className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                Full Name <span className="text-rose-600">*</span>
               </label>
               <input
                 id="reg-full-name"
@@ -183,15 +157,15 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Enter your full name"
-                className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500 transition text-zinc-100 placeholder:text-zinc-500"
+                className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-900 placeholder:text-slate-400"
                 required
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="reg-email" className="block text-xs font-bold text-zinc-300 mb-1.5 uppercase tracking-wider">
-                  Email Address <span className="text-red-500">*</span>
+                <label htmlFor="reg-email" className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                  Email Address <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="reg-email"
@@ -199,14 +173,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500 transition text-zinc-100 placeholder:text-zinc-500"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-900 placeholder:text-slate-400"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="reg-mobile" className="block text-xs font-bold text-zinc-300 mb-1.5 uppercase tracking-wider">
-                  Mobile Number <span className="text-red-500">*</span>
+                <label htmlFor="reg-mobile" className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                  Mobile Number <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="reg-mobile"
@@ -214,7 +188,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   placeholder="10-digit mobile"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500 transition text-zinc-100 placeholder:text-zinc-500"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-900 placeholder:text-slate-400"
                   required
                 />
               </div>
@@ -222,8 +196,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="reg-password" className="block text-xs font-bold text-zinc-300 mb-1.5 uppercase tracking-wider">
-                  Password <span className="text-red-500">*</span>
+                <label htmlFor="reg-password" className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                  Password <span className="text-rose-600">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -232,14 +206,14 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Min 4 characters"
-                    className="w-full px-3.5 py-2.5 pr-10 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500 transition text-zinc-100 placeholder:text-zinc-500"
+                    className="w-full px-3.5 py-2.5 pr-10 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-900 placeholder:text-slate-400"
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-3 text-zinc-400 hover:text-white cursor-pointer"
+                    className="absolute right-3 top-3 text-slate-500 hover:text-slate-900 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -247,8 +221,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
               </div>
 
               <div>
-                <label htmlFor="reg-confirm-password" className="block text-xs font-bold text-zinc-300 mb-1.5 uppercase tracking-wider">
-                  Confirm Password <span className="text-red-500">*</span>
+                <label htmlFor="reg-confirm-password" className="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wider">
+                  Confirm Password <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="reg-confirm-password"
@@ -256,7 +230,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-type password"
-                  className="w-full px-3.5 py-2.5 text-sm bg-[#18181D] border border-zinc-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-600 focus:border-red-500 transition text-zinc-100 placeholder:text-zinc-500"
+                  className="w-full px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 text-slate-900 placeholder:text-slate-400"
                   required
                 />
               </div>
@@ -265,35 +239,24 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ onRegister, onNaviga
             <button
               type="submit"
               disabled={loading}
-              className={`w-full py-3.5 px-4 bg-red-600 hover:bg-red-700 text-white text-sm font-extrabold rounded-xl transition-all cursor-pointer flex items-center justify-center gap-2 mt-4 ${
+              className={`w-full py-3.5 px-4 bg-orange-600 hover:bg-orange-700 text-white text-sm font-extrabold rounded-xl transition flex items-center justify-center gap-2 cursor-pointer ${
                 loading ? 'opacity-70 cursor-not-allowed' : ''
               }`}
             >
               <UserPlus className="w-4 h-4" />
-              <span>{loading ? 'Registering Account...' : 'Create Passenger Account'}</span>
+              <span>{loading ? 'Registering...' : 'Create Passenger Account'}</span>
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <span className="text-zinc-400">Already have a passenger account?</span>
+          <div className="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs">
+            <span className="text-slate-600">Already registered?</span>
             <button
               onClick={() => onNavigate('login')}
-              className="text-red-400 font-bold hover:text-red-300 hover:underline cursor-pointer"
+              className="text-orange-600 font-bold hover:underline cursor-pointer"
             >
               Sign In &rarr;
             </button>
           </div>
-
-          <div className="mt-4 pt-3 border-t border-zinc-800 flex items-center justify-between text-xs text-zinc-400">
-            <span>Are you a railway worker?</span>
-            <button
-              onClick={() => onNavigate('worker-register')}
-              className="text-blue-400 font-bold hover:text-blue-300 hover:underline cursor-pointer"
-            >
-              Register as Worker &rarr;
-            </button>
-          </div>
-
         </div>
       </div>
     </div>

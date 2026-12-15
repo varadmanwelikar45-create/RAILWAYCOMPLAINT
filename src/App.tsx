@@ -659,9 +659,47 @@ export default function App() {
     let unsubscribeWorkers: (() => void) | undefined;
     let unsubscribeRequests: (() => void) | undefined;
     let unsubscribeNotifications: (() => void) | undefined;
+    let unsubscribeComplaints: (() => void) | undefined;
 
     // Real-Time Cross-Device Synchronization via Cloud Firestore
     if (db) {
+      try {
+        unsubscribeComplaints = onSnapshot(collection(db, 'complaints'), (snapshot) => {
+          if (!snapshot.empty) {
+            const remoteComplaints: Complaint[] = [];
+            snapshot.forEach((docSnap) => {
+              const data = docSnap.data() as Complaint;
+              if (data && data.complaintId) {
+                remoteComplaints.push(normalizeComplaint(data, remoteComplaints.length));
+              }
+            });
+
+            if (remoteComplaints.length > 0) {
+              setComplaints((prev) => {
+                const map = new Map<string, Complaint>();
+                prev.forEach((c) => map.set(c.complaintId, c));
+                remoteComplaints.forEach((c) => map.set(c.complaintId, c));
+                const merged = Array.from(map.values()).sort(
+                  (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+                );
+                try {
+                  localStorage.setItem('railcare_complaints', JSON.stringify(merged));
+                } catch (e) {}
+                return merged;
+              });
+
+              setSelectedComplaint((prevSelected) => {
+                if (!prevSelected) return null;
+                const match = remoteComplaints.find((c) => c.complaintId === prevSelected.complaintId);
+                return match || prevSelected;
+              });
+            }
+          }
+        }, (err) => {
+          console.warn('Realtime complaints listener warning:', err);
+        });
+      } catch (err) {}
+
       try {
         unsubscribeWorkers = onSnapshot(collection(db, 'workers'), (snapshot) => {
           if (!snapshot.empty) {
@@ -770,6 +808,7 @@ export default function App() {
 
     return () => {
       clearInterval(interval);
+      if (unsubscribeComplaints) unsubscribeComplaints();
       if (unsubscribeWorkers) unsubscribeWorkers();
       if (unsubscribeRequests) unsubscribeRequests();
       if (unsubscribeNotifications) unsubscribeNotifications();
@@ -1091,6 +1130,27 @@ export default function App() {
 
     setComplaints((prev) => [fullComplaint, ...prev.filter((c) => c.complaintId !== fullComplaint.complaintId)]);
     setSelectedComplaint(fullComplaint);
+
+    // Direct Cloud Firestore broadcast for sub-second cross-device propagation
+    if (db) {
+      setDoc(doc(db, 'complaints', fullComplaint.complaintId), sanitizeFirestorePayload(fullComplaint), { merge: true }).catch(() => {});
+      const notifId = `notif-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setDoc(
+        doc(db, 'admin_notifications', notifId),
+        sanitizeFirestorePayload({
+          id: notifId,
+          type: 'new_complaint',
+          title: 'New Passenger Grievance Registered',
+          message: `#${fullComplaint.complaintId} (${fullComplaint.category}) on Train ${fullComplaint.trainNumber} by ${fullComplaint.passengerName}.`,
+          complaintId: fullComplaint.complaintId,
+          stationCode: fullComplaint.location || 'NDLS',
+          timestamp: fullComplaint.createdAt,
+          read: false,
+        }),
+        { merge: true }
+      ).catch(() => {});
+    }
+
     setToast({
       message: `Grievance registered with Reference ID ${fullComplaint.complaintId}! Visible instantly across all devices.`,
       type: 'success',
@@ -1140,6 +1200,14 @@ export default function App() {
 
     if (selectedComplaint && selectedComplaint.complaintId === complaintId) {
       setSelectedComplaint((prev) => (prev ? { ...prev, status: newStatus, updatedAt: nowIso } : null));
+    }
+
+    if (db) {
+      setDoc(
+        doc(db, 'complaints', complaintId),
+        sanitizeFirestorePayload({ status: newStatus, updatedAt: nowIso }),
+        { merge: true }
+      ).catch(() => {});
     }
 
     // Call server API to update persistent store
@@ -1376,11 +1444,12 @@ export default function App() {
         city: workerData.city || 'New Delhi',
         experienceYears: Number(workerData.experienceYears) || 2,
         qualifications: workerData.qualifications || 'Certified Railway Assistance Worker',
-        verificationDocuments: 'Govt Photo ID & Police Verification Verified',
-        verificationStatus: 'Verified',
-        verificationDate: new Date().toISOString().replace('T', ' ').slice(0, 19),
-        verifiedBy: 'VYOM RATH Instant Verification',
-        availability: 'Available',
+        verificationDocuments: 'Govt Photo ID & Verification Photo Verified',
+        verificationPhoto: workerData.verificationPhoto || workerData.profileImage || undefined,
+        profileImage: workerData.profileImage || workerData.verificationPhoto || undefined,
+        photoUpdatedAt: (workerData.verificationPhoto || workerData.profileImage) ? new Date().toISOString().replace('T', ' ').slice(0, 19) : undefined,
+        verificationStatus: 'Pending Verification',
+        availability: 'Unavailable',
         rating: 5.0,
         totalJobsCompleted: 0,
         createdAt: new Date().toISOString().replace('T', ' ').slice(0, 19),
@@ -1856,6 +1925,9 @@ export default function App() {
             localStorage.setItem('railcare_current_worker', JSON.stringify(savedWorker));
           } catch (e) {}
         }
+        if (db) {
+          setDoc(doc(db, 'workers', String(savedWorker.id)), sanitizeFirestorePayload(savedWorker), { merge: true }).catch(() => {});
+        }
         setToast({ message: `Worker ${savedWorker.fullName} verification status set to "${status}".`, type: 'success' });
         fetchWorkersFromServer();
         return;
@@ -1878,10 +1950,39 @@ export default function App() {
       const res = await fetch('/api/admin/dispatch-worker', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ complaintId, workerId, instructions }),
+        body: JSON.stringify({
+          complaintId,
+          workerId,
+          notes: instructions,
+          instructions,
+          adminName: currentUser?.fullName || 'Divisional Officer',
+        }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        if (data.complaint) {
+          setComplaints((prev) =>
+            prev.map((c) => (c.complaintId === data.complaint.complaintId ? normalizeComplaint(data.complaint, 0) : c))
+          );
+          if (db) {
+            setDoc(doc(db, 'complaints', data.complaint.complaintId), sanitizeFirestorePayload(data.complaint), { merge: true }).catch(() => {});
+          }
+        }
+        if (data.worker) {
+          setWorkers((prev) => prev.map((w) => (w.id === data.worker.id ? data.worker : w)));
+          if (db) {
+            setDoc(doc(db, 'workers', String(data.worker.id)), sanitizeFirestorePayload(data.worker), { merge: true }).catch(() => {});
+          }
+        }
+        if (data.request) {
+          setWorkerRequests((prev) => [data.request, ...prev.filter((r) => r.requestId !== data.request.requestId)]);
+          if (db) {
+            setDoc(doc(db, 'worker_requests', data.request.requestId), sanitizeFirestorePayload(data.request), { merge: true }).catch(() => {});
+          }
+        }
+        if (data.notification && db) {
+          setDoc(doc(db, 'admin_notifications', data.notification.id), sanitizeFirestorePayload(data.notification), { merge: true }).catch(() => {});
+        }
         setToast({ message: data.message, type: 'success' });
         fetchComplaintsFromServer();
         fetchWorkersFromServer();
@@ -1912,8 +2013,8 @@ export default function App() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#070709] text-zinc-100 font-sans selection:bg-blue-950 selection:text-blue-200 overflow-x-hidden">
-      {/* Moving Realistic Indian Passenger Train Background */}
+    <div className="relative min-h-screen bg-transparent text-slate-900 font-sans selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden">
+      {/* Real 3D Running Indian Railway Background */}
       <MovingTrainBackground />
 
       {/* Main Foreground Interface Layer */}
@@ -1934,21 +2035,21 @@ export default function App() {
       {toast && (
         <div className="max-w-4xl mx-auto px-4 w-full pt-4">
           <div
-            className={`p-4 rounded-2xl border text-xs flex items-center justify-between transition-all ${
+            className={`p-4 rounded-2xl border text-xs flex items-center justify-between shadow-sm transition-all ${
               toast.type === 'success'
-                ? 'bg-[#111114] border-emerald-700/60 text-emerald-300'
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
                 : toast.type === 'danger'
-                ? 'bg-[#1A080A] border-red-700/70 text-red-300'
-                : 'bg-[#0C1322] border-blue-700/60 text-blue-100'
+                ? 'bg-rose-50 border-rose-300 text-rose-900'
+                : 'bg-blue-50 border-blue-300 text-blue-900'
             }`}
           >
             <div className="flex items-center gap-2.5">
               {toast.type === 'success' ? (
-                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               ) : toast.type === 'danger' ? (
-                <AlertCircle className="w-4 h-4 text-red-500 shrink-0" />
+                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               ) : (
-                <Info className="w-4 h-4 text-blue-400 shrink-0" />
+                <Info className="w-4 h-4 text-blue-600 shrink-0" />
               )}
               <span className="font-semibold">{toast.message}</span>
             </div>
@@ -2023,6 +2124,7 @@ export default function App() {
             <WorkerDashboard
               currentWorker={currentWorker}
               requests={workerRequests}
+              complaints={complaints}
               onUpdateAvailability={handleUpdateWorkerAvailability}
               onAcceptRequest={handleAcceptWorkerRequest}
               onRejectRequest={handleRejectWorkerRequest}
@@ -2030,7 +2132,10 @@ export default function App() {
               onWorkerLogout={handleWorkerLogout}
               onNavigate={navigateTo}
               onBack={handleBack}
-              onRefreshData={fetchWorkerRequestsFromServer}
+              onRefreshData={() => {
+                fetchWorkerRequestsFromServer();
+                fetchComplaintsFromServer();
+              }}
             />
           ) : (
             <WorkerLoginPage
@@ -2178,24 +2283,24 @@ export default function App() {
       </main>
 
       {/* Clean VYOM RATH Footer */}
-      <footer className="bg-[#09090B] text-zinc-400 py-6 border-t border-zinc-800/80 mt-auto">
+      <footer className="bg-white/95 text-slate-600 py-5 border-t border-slate-200 mt-auto">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
           <div className="flex items-center gap-2">
-            <span className="font-black text-white tracking-tight"><span className="text-blue-400">VYOM</span><span className="text-red-500">RATH</span></span>
+            <span className="font-black tracking-tight"><span className="text-blue-700">VYOM</span><span className="text-orange-600">RATH</span></span>
             <span>·</span>
             <span>Indian Railways Grievance &amp; Workforce Redressal</span>
           </div>
 
-          <div className="flex items-center gap-5 font-semibold text-zinc-400">
-            <button onClick={() => navigateTo('landing')} className="hover:text-blue-400 transition-colors cursor-pointer">Home</button>
-            <button onClick={() => navigateTo('portal-selection')} className="hover:text-blue-400 transition-colors cursor-pointer">Portals</button>
+          <div className="flex items-center gap-5 font-semibold text-slate-600">
+            <button onClick={() => navigateTo('landing')} className="hover:text-blue-700 transition-colors cursor-pointer">Home</button>
+            <button onClick={() => navigateTo('portal-selection')} className="hover:text-blue-700 transition-colors cursor-pointer">Portals</button>
             {currentUser && (
-              <button onClick={() => navigateTo(currentUser.isAdmin ? 'admin-dashboard' : 'user-dashboard')} className="hover:text-red-400 transition-colors cursor-pointer">
+              <button onClick={() => navigateTo(currentUser.isAdmin ? 'admin-dashboard' : 'user-dashboard')} className="hover:text-orange-600 transition-colors cursor-pointer">
                 {currentUser.isAdmin ? 'Officer Panel' : 'Passenger Panel'}
               </button>
             )}
             {currentWorker && (
-              <button onClick={() => navigateTo('worker-dashboard')} className="hover:text-blue-400 transition-colors cursor-pointer">
+              <button onClick={() => navigateTo('worker-dashboard')} className="hover:text-blue-700 transition-colors cursor-pointer">
                 Worker Duty
               </button>
             )}
